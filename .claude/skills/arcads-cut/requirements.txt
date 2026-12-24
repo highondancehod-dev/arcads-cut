@@ -1,0 +1,6 @@
+numpy
+opencv-python
+pillow
+mediapipe
+faster-whisper
+av<17
