@@ -1,5 +1,7 @@
 # HOD Annual Day reels: All About Style, 11th Annual Student Showcase
 
+Editors: start with [EDITOR-GUIDE.md](EDITOR-GUIDE.md).
+
 Two reels per performance, 1080x1920, 30 fps, -14 LUFS:
 
 | Reel | What it is |
