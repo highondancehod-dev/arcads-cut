@@ -2,9 +2,10 @@
   "video": "footage/performance-01.mp4",
   "title": "",
   "theme_end": 159.4,
+  "parts": [54.25, 109.03],
   "cta_from": 17.4,
   "captions": [[0.15,1.65,"200 ","PERFORMERS"],[1.65,3.6,"28 ","PERFORMANCES"],[3.6,5.61,"ONE ","STAGE"],
-               [6.0,11.0,"ALL ABOUT ","STYLE"],[11.6,14.3,"DIFFERENT ","STORIES"],[14.3,17.3,"ONE ","PASSION"]],
+               [5.75,11.1,"11TH ANNUAL ","STUDENT SHOWCASE"],[11.6,14.3,"DIFFERENT ","STORIES"],[14.3,17.3,"ONE ","PASSION"]],
   "passages": [
     {"end": 11.03, "shots": [[5.42,1080,2.9],[7.07,470,2.9],[8.30,720,3.0],[9.54,1060,2.85]]},
     {"end": 31.47, "shots": [[25.95,1090,2.9],[27.39,660,3.0],[29.01,430,2.9],[30.10,1060,2.9]]},

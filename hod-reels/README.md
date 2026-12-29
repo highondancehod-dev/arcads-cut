@@ -4,7 +4,7 @@ Two reels per performance, 1080x1920, 30 fps, -14 LUFS:
 
 | Reel | What it is |
 |---|---|
-| `theme` | The full landscape performance, uncut, inside the animated fire/ice invitation theme |
+| `theme` | The landscape performance inside the animated fire/ice invitation theme, split into parts under 1 minute |
 | `highlight` | About 30 s, vertical crop, cut on the beat from the best passages |
 
 Both carry the HOD logo and show badge, and end on: Comment "DANCE", visit highondance.com.
@@ -12,13 +12,15 @@ Both carry the HOD logo and show badge, and end on: Comment "DANCE", visit higho
 ## Make reels for the next performance
 
 1. Copy `shows/performance-01.json`, and put the new clip in `footage/` (not committed) and set `video` to that landscape clip (1280x720 or larger, 16:9; 1080p originals give a visibly sharper highlight).
-2. `title`: the performance or batch name. Empty shows "11TH ANNUAL DAY".
-3. `theme_end`: second at which the theme reel moves to the end card (default: 3.8 s before the clip ends). Keep the total under 3 minutes.
+2. `title`: the performance or batch name. Empty shows "11TH ANNUAL STUDENT SHOWCASE".
+3. `theme_end`: second at which the theme reel moves to the end card (default: 3.8 s before the clip ends). `parts` lists the split seconds, e.g. `[54.25, 109.03]` makes three reels; each gets a 4 s end card, so keep every stretch under 55.5 s and split on a beat. Leave `parts` out for one full reel (max 3 minutes).
 4. For the highlight, list `passages`. Each shot is `[start second, x centre 0-1280, zoom]`; `[x1, x2]` as the centre makes a pan. Audio follows the picture.
 5. `captions` are `[from, to, white text, cyan text]` in reel seconds; `cta_from` is when the call to action takes over.
 
 ```
-python render.py shows/<name>.json both               # out/<name>_theme.mp4, out/<name>_highlight.mp4
+python render.py shows/<name>.json enhance            # once per clip: clean up + 1080p; used automatically afterwards
+python render.py shows/<name>.json both               # out/<name>_part1.mp4 ..., out/<name>_highlight.mp4
+python render.py shows/<name>.json theme --part 2     # one part only
 python render.py shows/<name>.json theme --still 5,60 # quick preview frames
 ```
 

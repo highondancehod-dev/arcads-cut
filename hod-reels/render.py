@@ -36,6 +36,15 @@ def text(parts, size, fname="Anton-Regular.ttf", wght=None, track=0, glow=0, max
         g = Image.composite(im,Image.new("RGBA",im.size),al).filter(ImageFilter.GaussianBlur(glow)); base = Image.alpha_composite(base,g)
     return np.array(Image.alpha_composite(base,im)).astype(np.float32)
 
+def pill(s):
+    """Rounded black tag with a fire-to-ice outline, sits on the lower edge of the video."""
+    f = font("Montserrat.ttf",30,800); w = int(sum(f.getlength(ch)+4 for ch in s))+64; h = 62; q = 3
+    m = Image.new("L",(w*q,h*q),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w*q-1,h*q-1),h*q//2,fill=255); m = m.resize((w,h),Image.LANCZOS)
+    n = Image.new("L",(w*q,h*q),0); ImageDraw.Draw(n).rounded_rectangle((4*q,4*q,w*q-1-4*q,h*q-1-4*q),h*q//2-4*q,fill=255); n = n.resize((w,h),Image.LANCZOS)
+    im = Image.fromarray(grad(w,h)); im.paste((8,10,16),(0,0),n); im.putalpha(m); d = ImageDraw.Draw(im); x = 32
+    for ch in s: d.text((x,h/2),ch,font=f,fill=(255,255,255,255),anchor="lm"); x += f.getlength(ch)+4
+    return np.array(im).astype(np.float32)
+
 def png(name, w):
     im = Image.open(A+name).convert("RGBA"); return np.array(im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)).astype(np.float32)
 
@@ -71,7 +80,7 @@ def reader(src, t0, n, vf="null", size=(1280,720)):
 class Sink:
     def __init__(s,path,_=None):
         s.p = subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{HT}","-r",str(FPS),"-i","-",
-            "-vf","scale=out_color_matrix=bt709:out_range=tv","-c:v","libx264","-preset","veryfast" if "_theme" in path else "medium","-crf","20","-maxrate","6M" if "_theme" in path else "12M","-bufsize","18M","-pix_fmt","yuv420p",
+            "-vf","scale=out_color_matrix=bt709:out_range=tv","-c:v","libx264","-preset","medium","-crf","18","-maxrate","12M","-bufsize","18M","-pix_fmt","yuv420p",
             "-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",path],stdin=subprocess.PIPE)
     def __call__(s,f): s.p.stdin.write(f.tobytes())
     def close(s):
@@ -83,6 +92,22 @@ def load_audio(src):
     return np.frombuffer(r,np.float32).reshape(-1,2)
 def save_audio(a,path):
     subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ac","2","-ar",str(SR),"-i","-","-af","loudnorm=I=-14:TP=-1.5:LRA=11","-ar",str(SR),path],input=a.astype(np.float32).tobytes(),check=True)
+
+CLEAN = ("deblock=filter=strong:block=8:alpha=0.12:beta=0.08:gamma=0.08:delta=0.08,atadenoise=0a=0.03:0b=0.06:1a=0.06:1b=0.12:2a=0.06:2b=0.12:s=9,"
+         "nlmeans=s=2.6:p=5:r=9:pc=7:rc=15,scale=1920:1080:flags=lanczos,cas=0.35,unsharp=7:7:0.35:7:7:-0.6,unsharp=13:13:0.28:3:3:0,"
+         "curves=all='0/0 0.06/0.045 0.45/0.47 0.8/0.79 1/0.95',eq=saturation=1.1")
+def clean_path(src): return os.path.splitext(src)[0]+"_clean.mp4"
+def enhance(src):
+    """Restore a compressed clip once: remove blocking and noise, 1080p upscale, gentle sharpening, softer highlights."""
+    out = clean_path(src); d = len(load_audio(src))/SR; N = int(d*FPS); e = [round(N*k/PARTS) for k in range(PARTS+1)]
+    kids = [subprocess.Popen(["ffmpeg","-v","error","-y","-ss",f"{e[k]/FPS:.4f}","-i",src,"-vf",f"fps={FPS},"+CLEAN,"-frames:v",str(e[k+1]-e[k]),"-an",
+        "-c:v","libx264","-preset","veryfast","-crf","12","-pix_fmt","yuv420p",f"{out}.{k}.mp4"]) for k in range(PARTS)]
+    if any([p.wait() for p in kids]): sys.exit("enhance failed")
+    with open(out+".txt","w") as t: t.writelines(f"file '{os.path.abspath(out)}.{k}.mp4'\n" for k in range(PARTS))
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",out+".txt","-c","copy",out],check=True)
+    for x in [out+".txt"]+[f"{out}.{k}.mp4" for k in range(PARTS)]: os.remove(x)
+    print("cleaned",out)
+def picture(src): return (clean_path(src),True) if os.path.exists(clean_path(src)) else (src,False)
 
 class Theme:
     """Animated fire/ice backdrop shared by the theme reel and the end card."""
@@ -138,8 +163,8 @@ PARTS = 4
 def run_parallel(gen,n,path,audio):
     """Render PARTS slices in separate processes, then join them with the soundtrack."""
     w = f"{path}.wav"; save_audio(audio,w); e = [round(n*k/PARTS) for k in range(PARTS+1)]
-    kids = [subprocess.Popen([sys.executable,os.path.abspath(__file__),sys.argv[1],"theme" if path.endswith("_theme.mp4") else "highlight",
-        "--slice",f"{e[k]},{e[k+1]},{path}.{k}.mp4"]) for k in range(PARTS)]
+    kids = [subprocess.Popen([sys.executable,os.path.abspath(__file__),sys.argv[1],"highlight" if path.endswith("_highlight.mp4") else "theme",
+        *(["--part",sys.argv[sys.argv.index("--part")+1]] if "--part" in sys.argv else []),"--slice",f"{e[k]},{e[k+1]},{path}.{k}.mp4"]) for k in range(PARTS)]
     if any([p.wait() for p in kids]): sys.exit("render failed")
     with open(path+".txt","w") as t: t.writelines(f"file '{path}.{k}.mp4'\n" for k in range(PARTS))
     subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",path+".txt","-i",w,"-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",path],check=True)
@@ -156,19 +181,25 @@ def run(gen,n,path,audio,stills):
         return
     run_parallel(gen,n,path,audio)
 
-def theme_reel(c,src,path,stills):
+def theme_reel(c,src,path,stills,part=None):
+    """Whole performance, or part k (0-based) of c["parts"] = list of split points in seconds."""
     au = load_audio(src); dur = len(au)/SR; end = c.get("theme_end",dur-3.8); tail = 4.0
-    n = int(end*FPS); m = int(tail*FPS); vy,vh = 812,608
-    cta = CTA(); th = cta.th; gl,p = frame_glow(W,vh); title = text([(c.get("title") or "11TH ANNUAL DAY","grad")],84,glow=10)
+    pic,ok = picture(src); t0 = 0.0; tag = None
+    if part is not None:
+        e = [0.0]+c["parts"]+[end]; t0,end = e[part],e[part+1]; au = au[int(t0*SR):]
+        tag = pill(f"PART {part+1} OF {len(e)-1}")
+    n = int(round((end-t0)*FPS)); m = int(tail*FPS); vy,vh = 812,608
+    cta = CTA(); th = cta.th; gl,p = frame_glow(W,vh); title = text([(c.get("title") or "11TH ANNUAL STUDENT SHOWCASE","grad")],84,glow=10,maxw=900)
     def gen(st):
         want = frames(st)
         lo = min(want); hi = min(max(want)+1,n)
-        for i,v in enumerate(reader(src,lo/FPS,max(hi-lo,0),"scale=1080:608:flags=lanczos,unsharp=5:5:0.6",(1080,608))):
+        for i,v in enumerate(reader(pic,t0+lo/FPS,max(hi-lo,0),"scale=1080:608:flags=lanczos,unsharp=5:5:"+("0.3" if ok else "0.6"),(1080,608))):
             i += lo
             if i not in want: continue
             t = i/FPS; f = th(i,66); f[vy:vy+vh] = v
             add(f,gl,-p,vy-p,.62+.2*np.sin(t*2.2))
-            k = ease((t-.3)/.5); put(f,title,540,1415+(1-k)*30,k)
+            if tag is not None: put(f,tag,540,vy+vh-tag.shape[0]//2+4)
+            k = ease((t-.3)/.5); put(f,title,540,1428+(1-k)*30,k)
             k = ease((t-.6)/.5); put(f,cta.a,540,1512+(1-k)*30,k,1+.03*max(0,np.sin(t*np.pi/2))**8)
             k = ease((t-.9)/.5); put(f,cta.b,540,1652,k)
             if i>=n-10: f = cv2.addWeighted(f,(n-i)/10,cta.card(0),1-(n-i)/10,0)
@@ -179,7 +210,7 @@ def theme_reel(c,src,path,stills):
     q = int(1.5*SR); e = k; a[e-q:e] *= np.linspace(1,0,q)[:,None]; run(gen,n+m,path,a,stills)
 
 def highlight_reel(c,src,path,stills):
-    sw = 1920 if cv2.VideoCapture(src).get(cv2.CAP_PROP_FRAME_WIDTH)>=1920 else 1280   # shot list is always in 1280-wide units
+    pic,ok = picture(src); sw = 1920 if cv2.VideoCapture(pic).get(cv2.CAP_PROP_FRAME_WIDTH)>=1920 else 1280   # shot list is always in 1280-wide units
     au = load_audio(src); shots=[]; pos=0; X=int(.02*SR); clips=[]
     for pi,ps in enumerate(c["passages"]):
         n0 = pos
@@ -204,7 +235,7 @@ def highlight_reel(c,src,path,stills):
         want = frames(st)
         for n0,n,t0,cx,sc,brk in shots:
             if not any(n0<=q<n0+n for q in want): continue
-            for i,v in enumerate(reader(src,t0,n,f"scale={sw}:{sw*9//16},hqdn3d=1.5:1.5:3:3",(sw,sw*9//16))):
+            for i,v in enumerate(reader(pic,t0,n,f"scale={sw}:{sw*9//16}"+("" if ok else ",hqdn3d=1.5:1.5:3:3"),(sw,sw*9//16))):
                 g = n0+i
                 if g not in want: continue
                 u = i/max(n,1); s = sc*(1+.035*u+.05*(1-ease(i/7)))            # push-in + punch on the cut
@@ -212,7 +243,7 @@ def highlight_reel(c,src,path,stills):
                 hw = 540/s; x = min(max(x,hw),1280-hw)
                 q = sw/1280; M = np.float32([[s/q,0,540-s*x],[0,s/q,1440-s*648]])                # stage front edge sits at y=1440
                 f = cv2.warpAffine(v,M,(W,HT),flags=cv2.INTER_LANCZOS4)
-                bl = cv2.GaussianBlur(f,(0,0),2.2); f = cv2.addWeighted(f,1.55,bl,-.55,0)
+                bl = cv2.GaussianBlur(f,(0,0),2.2); g_ = .3 if ok else .55; f = cv2.addWeighted(f,1+g_,bl,-g_,0)
                 f = (f*sh+floor).astype(np.uint8); f[-162:] = np.maximum(f[-162:],(cta.th.crowd(g)*cta.th.cm).astype(np.uint8))
                 if brk and i<7: f = np.clip(f+flash*(1-i/7)**2,0,255).astype(np.uint8)
                 k = ease(g/FPS/.5); put(f,logo,160,118,k); put(f,badge,905,96,k)
@@ -231,5 +262,11 @@ if __name__=="__main__":
     c = json.load(open(sys.argv[1])); c["video"] = os.path.join(H,c["video"]); what = sys.argv[2]; name = os.path.splitext(os.path.basename(sys.argv[1]))[0]
     st = [float(x) for x in sys.argv[sys.argv.index("--still")+1].split(",")] if "--still" in sys.argv else None
     os.makedirs(H+"/out",exist_ok=True)
-    if what in("theme","both"): theme_reel(c,c["video"],f"{H}/out/{name}_theme.mp4",st)
+    if what=="enhance": enhance(c["video"])
+    if what in("theme","both"):
+        if "parts" not in c: theme_reel(c,c["video"],f"{H}/out/{name}_theme.mp4",st)
+        elif "--part" in sys.argv:
+            k = int(sys.argv[sys.argv.index("--part")+1]); theme_reel(c,c["video"],f"{H}/out/{name}_part{k}.mp4",st,k-1)
+        else:
+            for k in range(1,len(c["parts"])+2): subprocess.run([sys.executable,os.path.abspath(__file__),sys.argv[1],"theme","--part",str(k)]+sys.argv[3:],check=True)
     if what in("highlight","both"): highlight_reel(c,c["video"],f"{H}/out/{name}_highlight.mp4",st)
