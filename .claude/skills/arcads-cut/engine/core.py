@@ -29,6 +29,8 @@ FONTS = {
     "archivo": ("ArchivoBlack-Regular.ttf", False),
     "montserrat": ("Montserrat.ttf", True),
     "spacemono": ("SpaceMono-Bold.ttf", False),
+    "bebas": ("BebasNeue-Regular.ttf", False),
+    "inter": ("Inter.ttf", True),
 }
 
 
@@ -375,7 +377,7 @@ def font(key, size, wght=None):
     file, variable = FONTS[key]
     f = ImageFont.truetype(str(FONT_DIR / file), int(size))
     if variable and wght:
-        f.set_variation_by_axes([wght])
+        f.set_variation_by_axes([32, wght] if key == "inter" else [wght])  # Inter also has an optical size axis
     return f
 
 
@@ -532,16 +534,21 @@ def bloom(img, thresh=200, blur=30, amount=0.35):
 # ---------- output ----------
 
 class Writer:
-    """Pipes frames to ffmpeg. Silent by default (style showcases); audio=True keeps the clip's sound."""
+    """Pipes frames to ffmpeg. Silent by default (style showcases); audio=True keeps the clip's sound.
+    audio_filter: ffmpeg filters for that sound (it is then padded to the video's length). bt709: exact, tagged colours."""
 
-    def __init__(self, out, clip, fps=None, crf=16, audio=False):
+    def __init__(self, out, clip, fps=None, crf=16, audio=False, audio_filter=None, bt709=False):
         self.out = str(out)
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         src_audio = ["-i", clip.src, "-map", "0:v", "-map", "1:a?", "-c:a", "aac", "-b:a", "256k", "-shortest"] \
             if audio else ["-an"]
+        if audio and audio_filter:
+            src_audio[-1:-1] = ["-filter:a", audio_filter + ",apad"]
+        color = ["-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709",
+                 "-color_trc", "bt709"] if bt709 else []
         self.p = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-             "-r", str(fps or clip.fps), "-i", "-", *src_audio,
+             "-r", str(fps or clip.fps), "-i", "-", *src_audio, *color,
              "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p",
              "-movflags", "+faststart", self.out],
             stdin=subprocess.PIPE)

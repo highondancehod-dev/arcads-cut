@@ -1,9 +1,9 @@
 ---
 name: arcads-cut
-description: Edit one raw talking-head clip in 15 premium motion-design editing styles, one slash command each (/liquid-glass, /depth-title, /kinetic-captions, /cinematic-trailer, /neon-outline, /glitch-hud, /card-flip-3d, /infinite-zoom, /ui-depth-reel, /news-broadcast, /explainer-panel-reel, /swiss-grid, /scrapbook-collage, /cutout-grid, /ranking-format). Each style is a whole editing language (smooth eased camera with motion blur, liquid glass, 3D cards, kinetic type, light) timed to the spoken words, made only from the footage itself. Use when someone drops a talking-head video and names one of these styles, asks for a premium or "epic" edit of a clip, or wants the same clip edited several ways.
+description: Edit one raw talking-head clip in 16 premium motion-design editing styles, one slash command each (/liquid-glass, /depth-title, /kinetic-captions, /cinematic-trailer, /neon-outline, /glitch-hud, /card-flip-3d, /infinite-zoom, /ui-depth-reel, /news-broadcast, /explainer-panel-reel, /swiss-grid, /scrapbook-collage, /cutout-grid, /ranking-format, and /hod-reel for High on Dance branded reels). Each style is a whole editing language (smooth eased camera with motion blur, liquid glass, 3D cards, kinetic type, light) timed to the spoken words, made only from the footage itself. Use when someone drops a talking-head video and names one of these styles, asks for a premium or "epic" edit of a clip, or wants the same clip edited several ways.
 ---
 
-# arcads-cut: one raw clip, fifteen edits
+# arcads-cut: one raw clip, sixteen edits
 
 The person is a creator, not an engineer. Keep replies short, do the work yourself, and never ask them to run commands.
 All paths are relative to this skill's folder. Use its absolute path in commands. `PY` means `.venv/bin/python` inside this folder (`.venv\Scripts\python.exe` on Windows).
@@ -49,7 +49,7 @@ Run `PY engine/run.py <style> "<clip>" --check` again and look at the sheet your
 - **One style:** `PY engine/run.py <style> "<clip>"` writes `<clip folder>/<clip name>_arcads-cut/<style>.mp4`.
   - Output is 1080x1920 at the clip's frame rate.
   - It is **silent by default**. Add `--audio` to keep their voice.
-- **All styles:** `PY engine/run.py all "<clip>"` renders all 15, plus `00_lineup.mp4`, a 5-across grid of every style playing in sync.
+- **All styles:** `PY engine/run.py all "<clip>"` renders all 16, plus `00_lineup.mp4`, a 5-across grid of every style playing in sync.
 
 ### 5. Hand it over
 Tell them where the file is, in one line. Remind them it's a draft they approve before posting.
@@ -91,7 +91,7 @@ Tell them where the file is, in one line. Remind them it's a draft they approve 
 
 `hot` lists the words that get the accent colour in captions.
 
-## The 15 styles
+## The 16 styles
 Every style opens with a big move in the first half-second and lands a distinct move on every keyword, so any 2-second slice reads as that style.
 
 | Command | The edit | Signature moves |
@@ -111,6 +111,7 @@ Every style opens with a big move in the first half-second and lands a distinct 
 | `/scrapbook-collage` | Stop-motion zine | Torn-paper reveal, die-cut speaker with sticker outline, ransom letters flipping in, tape, 12 fps boil on graphics |
 | `/cutout-grid` | Pop-art grid | The cut-out speaker multiplies into bold duotone tiles that flip in a wave and rearrange 1 → 4 → 9 → 1 per beat |
 | `/ranking-format` | Countdown ranking | Giant 3D-extruded numerals swing in on a hinge, labels fly into a glass tier board, gold sweep, confetti on the payoff |
+| `/hod-reel` | High on Dance brand reel | Giant Bebas Neue headlines behind the speaker mixed with left-aligned word-by-word captions, lime on the key number and call to action, angled panel wipes, HOD logo end card. Its beat options are in `commands/hod-reel.md`; render it with `--audio` |
 
 `PY engine/run.py list` prints the same list from the code.
 

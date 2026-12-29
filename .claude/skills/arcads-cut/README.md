@@ -1,6 +1,6 @@
 # arcads-cut
 
-One raw talking-head clip in, 15 finished edit styles out. Each style is a slash command in Claude Code. Every edit is built from your footage, captions, typography and graphics only: no stock images.
+One raw talking-head clip in, 16 finished edit styles out. Each style is a slash command in Claude Code. Every edit is built from your footage, captions, typography and graphics only: no stock images.
 
 ## Install (2 minutes)
 1. Put this `arcads-cut` folder anywhere on your computer.
@@ -30,6 +30,7 @@ Drop a talking-head clip into the chat and type a command:
 | `/scrapbook-collage` | Stop-motion paper zine |
 | `/cutout-grid` | Pop-art cut-out tiles |
 | `/ranking-format` | 3D countdown ranking |
+| `/hod-reel` | High on Dance brand reel: headlines behind you, live captions, logo end card (keeps your voice) |
 
 `/arcads-cut <clip> all` renders every style plus a side-by-side lineup.
 
