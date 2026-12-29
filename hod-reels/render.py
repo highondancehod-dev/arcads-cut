@@ -188,20 +188,22 @@ def theme_reel(c,src,path,stills,part=None):
     if part is not None:
         e = [0.0]+c["parts"]+[end]; t0,end = e[part],e[part+1]; au = au[int(t0*SR):]
         tag = pill(f"PART {part+1} OF {len(e)-1}")
-    n = int(round((end-t0)*FPS)); m = int(tail*FPS); vy,vh = 812,608
-    cta = CTA(); th = cta.th; gl,p = frame_glow(W,vh); title = text([(c.get("title") or "11TH ANNUAL STUDENT SHOWCASE","grad")],84,glow=10,maxw=900)
+    n = int(round((end-t0)*FPS)); m = int(tail*FPS); up = 44 if c.get("title") else 0; vy,vh = 812-up,608   # a batch name needs a second line, so the art and video move up
+    cta = CTA(); th = cta.th; gl,p = frame_glow(W,vh); title = text([(c.get("title") or "11TH ANNUAL STUDENT SHOWCASE","grad")],96 if up else 84,glow=10,maxw=900)
+    sub = text([("11TH ANNUAL STUDENT SHOWCASE",WHITE)],34,"Montserrat.ttf",700,track=4,maxw=860)
     def gen(st):
         want = frames(st)
         lo = min(want); hi = min(max(want)+1,n)
         for i,v in enumerate(reader(pic,t0+lo/FPS,max(hi-lo,0),"scale=1080:608:flags=lanczos,unsharp=5:5:"+("0.3" if ok else "0.6"),(1080,608))):
             i += lo
             if i not in want: continue
-            t = i/FPS; f = th(i,66); f[vy:vy+vh] = v
+            t = i/FPS; f = th(i,66-up); f[vy:vy+vh] = v
             add(f,gl,-p,vy-p,.62+.2*np.sin(t*2.2))
             if tag is not None: put(f,tag,540,vy+vh-tag.shape[0]//2+4)
-            k = ease((t-.3)/.5); put(f,title,540,1428+(1-k)*30,k)
-            k = ease((t-.6)/.5); put(f,cta.a,540,1512+(1-k)*30,k,1+.03*max(0,np.sin(t*np.pi/2))**8)
-            k = ease((t-.9)/.5); put(f,cta.b,540,1652,k)
+            k = ease((t-.3)/.5); put(f,title,540,(1374 if up else 1428)+(1-k)*30,k)
+            if up: k = ease((t-.45)/.5); put(f,sub,540,1502+(1-k)*30,k)
+            k = ease((t-.6)/.5); put(f,cta.a,540,1512+up*3//4+(1-k)*30,k,1+.03*max(0,np.sin(t*np.pi/2))**8)
+            k = ease((t-.9)/.5); put(f,cta.b,540,1652+up//2,k)
             if i>=n-10: f = cv2.addWeighted(f,(n-i)/10,cta.card(0),1-(n-i)/10,0)
             yield f
         for i in range(m):

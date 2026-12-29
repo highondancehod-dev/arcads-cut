@@ -14,7 +14,7 @@ Both carry the HOD logo and show badge, and end on: Comment "DANCE", visit higho
 ## Make reels for the next performance
 
 1. Copy `shows/performance-01.json`, and put the new clip in `footage/` (not committed) and set `video` to that landscape clip (1280x720 or larger, 16:9; 1080p originals give a visibly sharper highlight).
-2. `title`: the performance or batch name. Empty shows "11TH ANNUAL STUDENT SHOWCASE".
+2. `title`: the batch name, shown large with "11TH ANNUAL STUDENT SHOWCASE" below it. Empty shows only the showcase line.
 3. `theme_end`: second at which the theme reel moves to the end card (default: 3.8 s before the clip ends). `parts` lists the split seconds, e.g. `[54.25, 109.03]` makes three reels; each gets a 4 s end card, so keep every stretch under 55.5 s and split on a beat. Leave `parts` out for one full reel (max 3 minutes).
 4. For the highlight, list `passages`. Each shot is `[start second, x centre 0-1280, zoom]`; `[x1, x2]` as the centre makes a pan. Audio follows the picture.
 5. `captions` are `[from, to, white text, cyan text]` in reel seconds; `cta_from` is when the call to action takes over.
