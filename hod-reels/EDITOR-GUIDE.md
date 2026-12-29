@@ -33,3 +33,12 @@ Always include #HighOnDance and #AllAboutStyle. Use only facts HOD has given. Do
 ## Privacy
 
 This repository is public. Never commit or upload footage, finished reels or children's names to it (`footage/` and `out/` are ignored by git).
+
+## Covers (thumbnails)
+
+One cover per part, showing the batch name. Use sharp show photos of that batch if there are any, otherwise a still from the video.
+
+    python cover.py out/little-stompers "Little Stompers" footage/photo1.png:.07,.315,.49 footage/photo2.png:.262,.3,.662 footage/photo1.png:.53,.315,.905
+
+The three numbers are the left edge, top edge and right edge of the crop, as fractions of the photo. Check that no face or
+child is cut off, the part label covers nobody, and the text is still complete in Instagram's 3:4 profile grid.
