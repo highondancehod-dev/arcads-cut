@@ -17,3 +17,5 @@ Follow the skill's SKILL.md: set it up if this is the first run, analyse the cli
 - The last beat is the call to action, e.g. label "Follow".
 
 **HOD brand rules:** never edit, recolour or add effects to `brand/hod-logo.png`. No colours beyond black, white, lime and the small violet accent. No heavy filters on people. Voice: confident and encouraging, never hype.
+
+**Voiceover:** if they ask for one in Pranav's voice, follow `brand/voices.md` in the arcads-cut skill.

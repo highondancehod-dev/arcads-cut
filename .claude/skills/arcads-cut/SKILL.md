@@ -115,6 +115,9 @@ Every style opens with a big move in the first half-second and lands a distinct 
 
 `PY engine/run.py list` prints the same list from the code.
 
+## Voiceovers
+When they ask for a voiceover, or for Pranav's voice, read `brand/voices.md` for the ElevenLabs voice ID and how to use it. Don't replace the voice in a clip unless they ask.
+
 ## Options (`--opt key=value`)
 Every style reads `title`, `kicker`, `name`, `role` and `handle` (they override plan.json).
 
