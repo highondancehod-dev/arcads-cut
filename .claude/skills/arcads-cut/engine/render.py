@@ -41,19 +41,23 @@ def main():
     st = load(a.style, clip, opts)
     t0 = time.time()
     total = clip.n + getattr(st, "tail", 0)  # a style can add frames after the clip (an end card)
+    lead = getattr(st, "lead", 0)             # and before it (a branded opening); those frames have negative numbers
 
     if a.still:
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         for s in a.still.split(","):
-            i = min(int(round(float(s) * clip.fps)), total - 1)
-            img = st.frame(i, *((clip.frame_at(i), clip.matte(i)) if i < clip.n else (None, None)))
+            i = max(-lead, min(int(round(float(s) * clip.fps)), total - 1))
+            img = st.frame(i, *((clip.frame_at(i), clip.matte(i)) if 0 <= i < clip.n else (None, None)))
             cv2.imwrite(str(out / f"{a.style}_{float(s):.2f}.png"), cv2.cvtColor(core.to_u8(img), cv2.COLOR_RGB2BGR))
         print("stills", out, f"{time.time() - t0:.1f}s")
         return
 
     if a.sheet:
         frames, labels = [], []
+        for i in range(-lead, 0, 2 * a.every):
+            frames.append(st.frame(i, None, None))
+            labels.append(f"{i / clip.fps:.2f}s")
         for i, rgb in clip.frames():
             if i % a.every:
                 continue
@@ -68,6 +72,8 @@ def main():
 
     w = core.Writer(a.out, clip, audio=a.audio, audio_filter=getattr(st, "audio_filter", None),
                     bt709=getattr(st, "bt709", False))
+    for i in range(-lead, 0):
+        w.write(st.frame(i, None, None))
     for i, rgb in clip.frames():
         w.write(st.frame(i, rgb, clip.matte(i)))
     for i in range(clip.n, total):

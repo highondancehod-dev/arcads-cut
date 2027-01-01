@@ -1,14 +1,14 @@
 ---
 name: arcads-cut
-description: Edit one raw talking-head clip in 16 premium motion-design editing styles, one slash command each (/liquid-glass, /depth-title, /kinetic-captions, /cinematic-trailer, /neon-outline, /glitch-hud, /card-flip-3d, /infinite-zoom, /ui-depth-reel, /news-broadcast, /explainer-panel-reel, /swiss-grid, /scrapbook-collage, /cutout-grid, /ranking-format, and /hod-reel for High on Dance branded reels). Each style is a whole editing language (smooth eased camera with motion blur, liquid glass, 3D cards, kinetic type, light) timed to the spoken words, made only from the footage itself. Use when someone drops a talking-head video and names one of these styles, asks for a premium or "epic" edit of a clip, or wants the same clip edited several ways.
+description: Edit one raw talking-head clip in 17 premium motion-design editing styles, one slash command each (/liquid-glass, /depth-title, /kinetic-captions, /cinematic-trailer, /neon-outline, /glitch-hud, /card-flip-3d, /infinite-zoom, /ui-depth-reel, /news-broadcast, /explainer-panel-reel, /swiss-grid, /scrapbook-collage, /cutout-grid, /ranking-format, /hod-reel for High on Dance branded reels, and /brammas-reel for Brammas Driving School branded reels). Each style is a whole editing language (smooth eased camera with motion blur, liquid glass, 3D cards, kinetic type, light) timed to the spoken words, made only from the footage itself. Use when someone drops a talking-head video and names one of these styles, asks for a premium or "epic" edit of a clip, or wants the same clip edited several ways. Also holds the Brammas Driving School brand guidelines: use it for any Brammas reel, post or brand question.
 ---
 
-# arcads-cut: one raw clip, sixteen edits
+# arcads-cut: one raw clip, seventeen edits
 
 The person is a creator, not an engineer. Keep replies short, do the work yourself, and never ask them to run commands.
 All paths are relative to this skill's folder. Use its absolute path in commands. `PY` means `.venv/bin/python` inside this folder (`.venv\Scripts\python.exe` on Windows).
 
-Every edit is made from the clip itself: reframes, punch-ins, alternate crops used as a second camera, freeze-frame layouts, captions, typography and drawn graphics. No stock images and no generated pictures get added.
+Every edit is made from the clip itself: reframes, punch-ins, alternate crops used as a second camera, freeze-frame layouts, captions, typography and drawn graphics. No stock images and no generated pictures get added. The one exception is `/brammas-reel`, which has its own branded car pictures.
 
 ## 0. First run (once per machine)
 1. Run `bash scripts/setup.sh`. It prints `READY` when done (1 to 3 minutes the first time). It can also print one of these:
@@ -49,7 +49,7 @@ Run `PY engine/run.py <style> "<clip>" --check` again and look at the sheet your
 - **One style:** `PY engine/run.py <style> "<clip>"` writes `<clip folder>/<clip name>_arcads-cut/<style>.mp4`.
   - Output is 1080x1920 at the clip's frame rate.
   - It is **silent by default**. Add `--audio` to keep their voice.
-- **All styles:** `PY engine/run.py all "<clip>"` renders all 16, plus `00_lineup.mp4`, a 5-across grid of every style playing in sync.
+- **All styles:** `PY engine/run.py all "<clip>"` renders all 17, plus `00_lineup.mp4`, a 5-across grid of every style playing in sync.
 
 ### 5. Hand it over
 Tell them where the file is, in one line. Remind them it's a draft they approve before posting.
@@ -91,7 +91,7 @@ Tell them where the file is, in one line. Remind them it's a draft they approve 
 
 `hot` lists the words that get the accent colour in captions.
 
-## The 16 styles
+## The 17 styles
 Every style opens with a big move in the first half-second and lands a distinct move on every keyword, so any 2-second slice reads as that style.
 
 | Command | The edit | Signature moves |
@@ -112,18 +112,22 @@ Every style opens with a big move in the first half-second and lands a distinct 
 | `/cutout-grid` | Pop-art grid | The cut-out speaker multiplies into bold duotone tiles that flip in a wave and rearrange 1 → 4 → 9 → 1 per beat |
 | `/ranking-format` | Countdown ranking | Giant 3D-extruded numerals swing in on a hinge, labels fly into a glass tier board, gold sweep, confetti on the payoff |
 | `/hod-reel` | High on Dance brand reel | Giant Bebas Neue headlines behind the speaker mixed with left-aligned word-by-word captions, lime on the key number and call to action, angled panel wipes, HOD logo end card. Its beat options are in `commands/hod-reel.md`; render it with `--audio` |
+| `/brammas-reel` | Brammas Driving School brand reel | Logo and branded car opening, dive through the red ring, speaker stepping out of a giant roundel, English and Tamil kinetic captions, an animated drive with road signs, milestone steps, kerb wipes, contact end card. Scenes are in `commands/brammas-reel.md`, the brand in `brand/brammas/GUIDELINES.md`; render it with `--audio` |
 
 `PY engine/run.py list` prints the same list from the code.
 
 ## Voiceovers
 When they ask for a voiceover, or for Pranav's voice, read `brand/voices.md` for the ElevenLabs voice ID and how to use it. Don't replace the voice in a clip unless they ask.
 
+## Brand guidelines
+- **Brammas Driving School:** `brand/brammas/GUIDELINES.md` (voice, logo, colour, type, reels), with logos, overlays and pictures beside it. Read it before making anything for Brammas, video or not.
+
 ## Options (`--opt key=value`)
 Every style reads `title`, `kicker`, `name`, `role` and `handle` (they override plan.json).
 
 ## Rules
 - **Each command is one editing language.** Don't mix styles in one render. Every beat gets its own move, so the style reads in a few seconds.
-- **Edit only with the footage, type and drawn graphics.** Don't add stock or generated images.
+- **Edit only with the footage, type and drawn graphics.** Don't add stock or generated images, except the pictures that come with `/brammas-reel`.
 - **Never cover the eyes or mouth.** If a check frame shows a clash, shorten the label or adjust the beat.
 - **Keep text phone-legible**: at least 22 px at 1080 wide for labels.
 - **Silent unless `--audio` is passed.** Sound design is a separate pass.
