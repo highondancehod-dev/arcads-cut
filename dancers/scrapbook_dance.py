@@ -43,9 +43,9 @@ def body(a):
     if n < 2:
         return a * 0
     area = st[1:, cv2.CC_STAT_AREA]
-    x, y, w = st[1:, 0], st[1:, 1], st[1:, 2]
+    x, y, w, h = st[1:, 0], st[1:, 1], st[1:, 2], st[1:, 3]
     main = np.abs(x + w / 2 - a.shape[1] / 2) < a.shape[1] * 0.35
-    big = np.argmax(np.where(main & (y > 2), area, 0))
+    big = np.argmax(np.where(main & ((y > 2) | (h > a.shape[0] * 0.5)), area, 0))
     area = np.where(area > area[big], 0, area)
     edge = (y <= 2) | (x <= 2) | (x + w >= a.shape[1] - 2)
     edge[big] = False
