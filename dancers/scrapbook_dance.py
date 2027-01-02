@@ -114,7 +114,7 @@ class Dance(sc.Style):
         up = np.zeros_like(img)
         up[:] = -1
         super().doodles(up, i, t)
-        up = np.roll(up, 130, 0)
+        up = np.roll(up, int(self.P.star_dy or 130), 0)  # plan.json can push them lower (raised arms)
         hit = np.clip(up[..., 0:1] / sc.YEL[0], 0, 1)
         img[:] = img * (1 - hit) + np.float32(sc.YEL) * hit
 
