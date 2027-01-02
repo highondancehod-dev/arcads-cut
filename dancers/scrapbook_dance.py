@@ -38,12 +38,18 @@ def key(rgb):
 
 
 def body(a):
-    """Keep the dancer, drop specks."""
+    """Keep the dancer, drop specks and backdrop shading that hangs off the top or sides of the frame."""
     n, lab, st, _ = cv2.connectedComponentsWithStats((a > 0.5).astype(np.uint8), connectivity=8)
     if n < 2:
         return a * 0
     area = st[1:, cv2.CC_STAT_AREA]
-    keep = np.isin(lab, 1 + np.nonzero(area > 0.02 * area.max())[0]).astype(np.uint8)
+    x, y, w = st[1:, 0], st[1:, 1], st[1:, 2]
+    main = np.abs(x + w / 2 - a.shape[1] / 2) < a.shape[1] * 0.35
+    big = np.argmax(np.where(main & (y > 2), area, 0))
+    area = np.where(area > area[big], 0, area)
+    edge = (y <= 2) | (x <= 2) | (x + w >= a.shape[1] - 2)
+    edge[big] = False
+    keep = np.isin(lab, 1 + np.nonzero((area > 0.02 * area.max()) & ~edge)[0]).astype(np.uint8)
     return a * cv2.dilate(keep, np.ones((5, 5), np.uint8))
 
 
