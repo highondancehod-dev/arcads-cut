@@ -1,0 +1,33 @@
+{
+ "title": "Locking",
+ "hot": [],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 1.8,
+   "text": "",
+   "key": "locking",
+   "key_t": 0.45,
+   "label": "Locking",
+   "sub": "FUNK STYLE"
+  },
+  {
+   "t0": 1.8,
+   "t1": 3.5,
+   "text": "",
+   "key": "point",
+   "key_t": 1.9,
+   "label": "Point",
+   "sub": "LEFT + RIGHT"
+  },
+  {
+   "t0": 3.5,
+   "t1": 5,
+   "text": "",
+   "key": "lock it",
+   "key_t": 3.6,
+   "label": "Lock it",
+   "sub": "HOLD IT"
+  }
+ ]
+}

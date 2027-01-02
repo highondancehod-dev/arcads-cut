@@ -1,0 +1,33 @@
+{
+ "title": "Bhangra",
+ "hot": [],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 1.8,
+   "text": "",
+   "key": "bhangra",
+   "key_t": 0.45,
+   "label": "Bhangra",
+   "sub": "PUNJABI FOLK"
+  },
+  {
+   "t0": 1.8,
+   "t1": 3.5,
+   "text": "",
+   "key": "jump",
+   "key_t": 1.9,
+   "label": "Jump",
+   "sub": "KNEES UP"
+  },
+  {
+   "t0": 3.5,
+   "t1": 5,
+   "text": "",
+   "key": "balle",
+   "key_t": 3.6,
+   "label": "Balle",
+   "sub": "DHOL BEAT"
+  }
+ ]
+}
