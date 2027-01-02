@@ -2,8 +2,8 @@
  "title": "Hip-Hop",
  "hot": [],
  "beats": [
-  {"t0": 0.0, "t1": 1.8, "text": "", "key": "hip-hop", "key_t": 0.45, "label": "Hip-Hop", "sub": "OLD SCHOOL GROOVE"},
+  {"t0": 0.0, "t1": 1.8, "text": "", "key": "hip-hop", "key_t": 0.45, "label": "Hip-Hop", "sub": "OLD SCHOOL"},
   {"t0": 1.8, "t1": 3.5, "text": "", "key": "bounce", "key_t": 1.9, "label": "Bounce", "sub": "STAY ON THE BEAT"},
-  {"t0": 3.5, "t1": 5.0, "text": "", "key": "freeze", "key_t": 3.6, "label": "Freeze", "sub": "HOLD THE POSE"}
+  {"t0": 3.5, "t1": 5.0, "text": "", "key": "toprock", "key_t": 3.6, "label": "Toprock", "sub": "INDIAN STEP"}
  ]
 }
