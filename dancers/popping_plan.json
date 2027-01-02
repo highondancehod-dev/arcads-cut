@@ -4,30 +4,30 @@
  "beats": [
   {
    "t0": 0,
-   "t1": 1.8,
+   "t1": 1.4,
    "text": "",
    "key": "popping",
    "key_t": 0.45,
    "label": "Popping",
-   "sub": "HIT EVERY BEAT"
+   "sub": "FUNK STYLE"
   },
   {
-   "t0": 1.8,
-   "t1": 3.5,
+   "t0": 1.4,
+   "t1": 2.6999999999999997,
    "text": "",
    "key": "wave",
-   "key_t": 1.9,
+   "key_t": 1.5,
    "label": "Wave",
-   "sub": "FINGER TO FINGER"
+   "sub": "FINGER TO CHEST"
   },
   {
-   "t0": 3.5,
-   "t1": 5,
+   "t0": 2.6999999999999997,
+   "t1": 5.0,
    "text": "",
-   "key": "hit",
-   "key_t": 3.6,
-   "label": "Hit",
-   "sub": "LAST POP"
+   "key": "isolate",
+   "key_t": 2.8,
+   "label": "Isolate",
+   "sub": "BODY CONTROL"
   }
  ]
 }
