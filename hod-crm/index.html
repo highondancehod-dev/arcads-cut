@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOD CRM</title>
+<meta name="claude:search" content="A lead, student and fees tracker for a dance studio: add enquiries and move them from new to enrolled, import existing students from Excel to follow up on 3-month, 6-month and 1-year passes, and record monthly fees with pro-rated amounts, due and overdue lists and payment history. Every contact has one-tap WhatsApp buttons that open a ready-written reminder or thank-you. Dark black interface with lime and violet accents, like a small CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07080A;--ink:#F7F7F4;--mute:#9BA0A6;--g:#363A40;--g2:#1B1D21;--lime:#CAF000;--vio:#6F56FF;--red:#FF6B5A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.bb{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+header{position:relative;overflow:hidden;padding:20px 16px 18px;border-bottom:1px solid var(--g)}
+.ring{position:absolute;right:-110px;top:-200px;width:290px;height:290px;border-radius:50%;background:var(--vio);pointer-events:none}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top img{width:64px;height:64px;mix-blend-mode:lighten}
+.top h1{font-size:44px}
+.top .sp{flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--g);background:var(--g2);font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.cta{background:var(--lime);color:#07080A;border-color:var(--lime)}
+.btn.wa{background:#1f2a12;border-color:#3d5410}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.del{border-color:#5a2a25;color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.pipe{display:flex;gap:4px;margin-top:18px;height:12px;border-radius:6px;overflow:hidden;background:var(--g2)}
+.pipe div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend b{color:var(--ink);font-size:18px;margin-inline-end:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}
+nav{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--g);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:none;color:var(--mute);font-weight:600;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--g);color:var(--ink);box-shadow:inset 0 -3px 0 var(--vio)}
+main{padding:18px 16px 60px}
+.note{padding:12px 14px;border-radius:10px;background:var(--g2);color:var(--mute);font-size:14px;margin-bottom:14px}
+.note.err{color:var(--red)}
+section{margin-bottom:28px}
+section h2{font-size:30px;margin-bottom:10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section h2 small{font:600 14px Inter,sans-serif;color:var(--mute)}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:14px;border-radius:12px;background:var(--g2);border:1px solid #24272c}
+.row .nm{font-weight:700;font-size:17px;cursor:pointer;background:none;border:0;padding:0;text-align:start}
+.row .meta,.meta{font-size:14px;color:var(--mute)}
+.row .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.row .acts select{min-height:36px;font-size:14px;border-radius:10px;border:1px solid var(--g);background:#111316;padding:0 8px}
+.chip{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--g);margin-inline-end:6px}
+.due{color:var(--red);font-weight:600}
+.ok{color:var(--lime);font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--g);border-radius:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar input,.bar select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--g);background:var(--g2);padding:0 12px}
+.bar input{flex:1 1 220px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:20;overflow:auto;padding:24px 12px}
+.ov.on{display:block}
+.panel{max-width:720px;margin:0 auto;background:#111316;border:1px solid var(--g);border-radius:16px;padding:20px}
+.panel h2{font-size:36px;margin-bottom:4px}
+.ph{display:flex;gap:10px;align-items:flex-start}
+.ph .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+label input,label select,label textarea{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--g);background:var(--g2);padding:8px 12px;color:var(--ink)}
+label.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+label.ck input{width:22px;height:22px;min-height:0}
+textarea{min-height:90px;resize:vertical}
+.phone{display:flex;gap:6px}.phone select{width:96px;flex:none}.phone input{flex:1}
+.full{grid-column:1/-1}
+.tpls{display:grid;gap:8px;margin-top:8px}
+.tpl{padding:12px;border-radius:10px;background:var(--g2);display:grid;gap:8px}
+.tpl p{margin:0;font-size:14px;color:#cfd2d6;white-space:pre-wrap}
+.tpl .h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.log b{color:var(--ink);font-weight:600}
+.log li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sub{font:600 13px Inter,sans-serif;color:var(--mute);margin:18px 0 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#07080A;padding:12px 16px;border-radius:12px;font-weight:600;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px)}
+.toast.on{display:flex}
+.toast button{background:none;border:0;font-weight:700;color:#3a2bb0;min-height:36px}
+.help{font-size:14px;color:var(--mute);margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:16px}
+.kpi{padding:14px;border-radius:12px;background:var(--g2)}
+.kpi b{display:block;font:400 40px/1 'Bebas Neue',Impact,sans-serif}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.l b{color:var(--lime)}
+.kpi.r b{color:var(--red)}
+.meter{height:8px;border-radius:4px;background:var(--g);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--vio)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--g);text-align:start;white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+td input{min-height:40px;width:120px;font-size:16px;border-radius:8px;border:1px solid var(--g);background:var(--g2);padding:4px 8px}
+h3{font:600 16px Inter,sans-serif;margin:18px 0 8px}
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.bcard{padding:14px;border-radius:12px;background:var(--g2);border:1px solid #24272c;display:grid;gap:6px;align-content:start;text-align:start;color:var(--ink);font:inherit;cursor:pointer}
+.bcard.hot{border-color:#4a3fb0;box-shadow:inset 4px 0 0 var(--vio)}
+.bcard[aria-expanded=true]{border-color:var(--vio)}
+.bcard .bn{font-weight:700;font-size:17px}
+.bcard .cnt{font:400 40px/1 'Bebas Neue',Impact,sans-serif}
+.bcard .cnt small{font:600 14px Inter,sans-serif;color:var(--mute);margin-inline-start:6px}
+.bdetail{grid-column:1/-1;padding:14px;border-radius:12px;background:#111316;border:1px solid var(--vio)}
+.dim{opacity:.55}
+.calc{padding:12px 14px;border-radius:10px;background:var(--g2);font-size:15px;margin-top:12px}
+.calc b{font:400 30px/1 'Bebas Neue',Impact,sans-serif;color:var(--lime);margin-inline-start:6px}
+[hidden]{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:1fr}.row .acts{justify-content:flex-start}.top h1{font-size:36px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top">
+      <img src="logo.png" alt="High On Dance">
+      <h1 id="hTitle">Leads</h1>
+      <div class="sp"></div>
+      <button class="btn cta" id="addBtn" type="button">+ Add lead</button>
+    </div>
+    <div class="pipe" id="pipe" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+<nav role="tablist" aria-label="Views">
+  <button role="tab" data-v="today" aria-selected="true">Today</button>
+  <button role="tab" data-v="all" aria-selected="false">All leads</button>
+  <button role="tab" data-v="pkg" aria-selected="false">Students &amp; packages</button>
+  <button role="tab" data-v="fees" aria-selected="false">Fees</button>
+  <button role="tab" data-v="batch" aria-selected="false">Batches</button>
+  <button role="tab" data-v="tpl" aria-selected="false">Prices &amp; messages</button>
+</nav>
+<main class="wrap" id="main">
+  <div class="note" id="status">Loading your tracker…</div>
+  <div id="view"></div>
+</main>
+
+<!-- lead form -->
+<div class="ov" id="formOv" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="panel">
+    <div class="ph"><h2 id="formTitle">Add lead</h2><div class="sp"></div><button class="btn sm" type="button" data-close="formOv">Close</button></div>
+    <form id="leadForm" autocomplete="off">
+      <div class="grid" style="margin-top:12px">
+        <label>Contact name (who you message)<input id="f-name" required placeholder="e.g. parent's name"></label>
+        <label>Student name (if different)<input id="f-student"></label>
+        <label>WhatsApp number<span class="phone"><select id="f-cc" aria-label="Country code"><option value="91">+91</option><option value="60">+60</option><option value="">Other</option></select><input id="f-phone" inputmode="tel" required placeholder="98765 43210"></span></label>
+        <label>Branch<select id="f-branch"><option>India</option><option>Malaysia</option></select></label>
+        <label>Age group<select id="f-age"><option>Kids</option><option>Teens</option><option>Adults</option></select></label>
+        <label>Interested in<input id="f-style" list="styles" placeholder="e.g. Hip-hop"></label>
+        <label>Batch<select id="f-batchId"></select></label>
+        <label>Source<select id="f-source"><option>Instagram</option><option>WhatsApp</option><option>Website</option><option>Walk-in</option><option>Referral</option><option>Pop-up / event</option><option>Other</option></select></label>
+        <label>Status<select id="f-status"></select></label>
+        <label>Trial class (date and time)<input id="f-trial" type="datetime-local"></label>
+        <label>Next follow-up<input id="f-next" type="date"></label>
+        <label class="full">Notes<textarea id="f-notes" placeholder="What they asked, timings that suit them, fees discussed…"></textarea></label>
+      </div>
+      <p class="help">With "Other" country code, type the full number with its country code.</p>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn cta" type="submit" id="saveBtn">Save lead</button><button class="btn" type="button" data-close="formOv">Cancel</button></div>
+    </form>
+  </div>
+</div>
+<datalist id="styles"><option>Hip-hop</option><option>Bollywood</option><option>Contemporary</option><option>Freestyle</option><option>Kids batch</option><option>Women's batch</option><option>Workshop</option><option>Wedding choreography</option><option>K-pop</option></datalist>
+
+<!-- student form -->
+<div class="ov" id="stuFormOv" role="dialog" aria-modal="true" aria-labelledby="sFormTitle">
+  <div class="panel">
+    <div class="ph"><h2 id="sFormTitle">Add student</h2><div class="sp"></div><button class="btn sm" type="button" data-close="stuFormOv">Close</button></div>
+    <form id="stuForm" autocomplete="off">
+      <div class="grid" style="margin-top:12px">
+        <label>Student name<input id="s-student" required></label>
+        <label>Parent / contact name<input id="s-parent" placeholder="Leave empty for adult students"></label>
+        <label>WhatsApp number<span class="phone"><select id="s-cc" aria-label="Country code"><option value="91">+91</option><option value="60">+60</option><option value="">Other</option></select><input id="s-phone" inputmode="tel" required></span></label>
+        <label>Branch<select id="s-branch"><option>India</option><option>Malaysia</option></select></label>
+        <label>Batch<select id="s-batchId"></select><span class="help" id="s-legacy"></span></label>
+        <label>Fee plan<select id="s-feePlan" onchange="this.setCustomValidity('')"></select></label>
+        <label>Current plan ends<input id="s-ends" type="date"></label>
+        <label>Package status<select id="s-offer"></select></label>
+        <label>Next follow-up<input id="s-next" type="date"></label>
+        <label class="full">Notes<textarea id="s-notes"></textarea></label>
+        <label class="ck full"><input id="s-left" type="checkbox"> Stopped attending (no fees due)</label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn cta" type="submit">Save student</button><button class="btn" type="button" data-close="stuFormOv">Cancel</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- batch form -->
+<div class="ov" id="batchOv" role="dialog" aria-modal="true" aria-labelledby="bFormTitle">
+  <div class="panel">
+    <div class="ph"><h2 id="bFormTitle">Add batch</h2><div class="sp"></div><button class="btn sm" type="button" data-close="batchOv">Close</button></div>
+    <form id="batchForm" autocomplete="off">
+      <div class="grid" style="margin-top:12px">
+        <label class="full">Batch name<input id="b-name" required placeholder="e.g. Kids Commercial Track"></label>
+        <fieldset class="full" style="border:0;padding:0;margin:0"><legend class="help" style="margin-bottom:6px">Days</legend><div style="display:flex;gap:6px;flex-wrap:wrap" id="b-days"></div></fieldset>
+        <label>Starts<input id="b-start" type="time" required></label>
+        <label>Ends<input id="b-end" type="time"></label>
+        <label>Age group<input id="b-age" list="ages" placeholder="Kids, Juniors, Adults…"></label>
+        <label>Studio<input id="b-studio" list="studios"></label>
+        <label>Coach<input id="b-coach"></label>
+        <label>Capacity (optional)<input id="b-capacity" type="number" min="0" inputmode="numeric" placeholder="Max students"></label>
+        <label class="ck full"><input id="b-hidden" type="checkbox"> Hide this batch (stopped running). Students keep it in their history.</label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn cta" type="submit">Save batch</button><button class="btn" type="button" data-close="batchOv">Cancel</button><button class="btn del" type="button" id="bdelBtn" hidden>Delete batch</button></div>
+    </form>
+  </div>
+</div>
+<datalist id="ages"><option>Kids</option><option>Juniors</option><option>Adults</option><option>Seniors</option><option>All ages</option><option>General</option></datalist>
+<datalist id="studios"><option>Main Hall</option><option>Small Studio</option><option>Small Hall</option></datalist>
+
+<!-- payment -->
+<div class="ov" id="payOv" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="panel">
+    <div class="ph"><div><h2 id="payTitle">Record payment</h2><div class="meta" id="payWho"></div></div><div class="sp"></div><button class="btn sm" type="button" data-close="payOv">Close</button></div>
+    <div id="payForm">
+      <div class="grid" style="margin-top:12px">
+        <label>Plan<select id="p-plan"></select></label>
+        <label id="p-monthL">For the month of<select id="p-month"></select></label>
+        <label id="p-leftL">Classes left in that month<input id="p-left" type="number" min="1" max="12" inputmode="numeric"></label>
+        <label id="p-sessL" hidden>Number of sessions<input id="p-sess" type="number" min="1" inputmode="numeric" value="1"></label>
+        <label id="p-startL" hidden>Pass starts on<input id="p-start" type="date"></label>
+        <label>Amount received (₹)<input id="p-amount" type="number" min="0" inputmode="numeric"></label>
+        <label>Paid by<select id="p-method"><option>UPI</option><option>Cash</option><option>Card</option><option>Bank transfer</option></select></label>
+        <label>Date paid<input id="p-date" type="date"></label>
+        <label class="full">Note (optional)<input id="p-note" placeholder="e.g. transaction ID"></label>
+      </div>
+      <div class="calc" id="p-calc"></div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn cta" type="button" id="paySave">Save payment</button><button class="btn" type="button" data-close="payOv">Cancel</button></div>
+    </div>
+    <div id="payDone" hidden></div>
+  </div>
+</div>
+
+<!-- import -->
+<div class="ov" id="impOv" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="panel">
+    <div class="ph"><h2 id="impTitle">Import students from Excel</h2><div class="sp"></div><button class="btn sm" type="button" data-close="impOv">Close</button></div>
+    <p class="help">Choose your .xlsx, .xls or .csv file. It is read in this page and saved to your private tracker. Students whose WhatsApp number is already in the tracker are updated, not duplicated; their package status, payments and history are kept.</p>
+    <div class="grid" style="margin-top:12px">
+      <label>File<input id="impFile" type="file" accept=".xlsx,.xls,.csv"></label>
+      <label>Sheet<select id="impSheet" disabled></select></label>
+      <label>Country code for numbers without one<select id="impCC"><option value="91">+91 India</option><option value="60">+60 Malaysia</option></select></label>
+    </div>
+    <div id="impMap"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center"><button class="btn cta" type="button" id="impGo" disabled>Import</button><span class="help" id="impMsg"></span></div>
+  </div>
+</div>
+
+<div class="ov" id="leadOv" role="dialog" aria-modal="true" aria-labelledby="leadName"><div class="panel" id="leadPanel"></div></div>
+<div class="ov" id="stuOv" role="dialog" aria-modal="true" aria-labelledby="stuName"><div class="panel" id="stuPanel"></div></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn">Undo</button></div>
+
+<script>
+{
+/* ================= constants ================= */
+const STATUSES=[['New','#F7F7F4'],['Contacted','#9BA0A6'],['Trial booked','#6F56FF'],['Trial done','#A99BFF'],['Enrolled','#CAF000'],['Lost','#4a4e55']];
+const OFFERS=[['Not contacted','#F7F7F4'],['Messaged','#9BA0A6'],['Interested','#6F56FF'],['Bought 3 months','#E4FF70'],['Bought 6 months','#CAF000'],['Bought 1 year','#8fae00'],['Not interested','#4a4e55']];
+const BOUGHT=['Bought 3 months','Bought 6 months','Bought 1 year'],CLOSED=[...BOUGHT,'Not interested'];
+/* 2027 rate card */
+const PLANS=[
+ {id:'m8',g:'m',name:'Monthly',months:1,s:8,price:2500},
+ {id:'m12',g:'m',name:'Monthly',months:1,s:12,price:3000},
+ {id:'q8',g:'q',name:'3 months · Groove',months:3,s:8,price:6999,reg:7500},
+ {id:'q12',g:'q',name:'3 months · Groove',months:3,s:12,price:8499,reg:9000},
+ {id:'h8',g:'h',name:'6 months · Rhythm',months:6,s:8,price:13499,reg:15000},
+ {id:'h12',g:'h',name:'6 months · Rhythm',months:6,s:12,price:15999,reg:18000},
+ {id:'y8',g:'y',name:"1 year · Founders' Circle",months:12,s:8,price:24999,reg:30000},
+ {id:'y12',g:'y',name:"1 year · Founders' Circle",months:12,s:12,price:29999,reg:36000},
+ {id:'kp3',g:'k',name:'K-pop course · 3 months',months:3,s:null,price:15000,only:'kpop'},
+ {id:'kpo3',g:'k',name:'K-pop – 3 Months Course',months:3,s:null,price:10000},
+ {id:'kpon3',g:'k',name:'K-pop Online Course – 3 Months',months:3,s:null,price:10000},
+ {id:'pv1',g:'p',name:'Private class',months:0,s:null,price:1000,only:'private'}];
+const isKpop=b=>/k[\s\-.]*pop/i.test(String(b||''));
+const isOnline=b=>/online/i.test(String(b||'')),isPrivate=b=>/private/i.test(String(b||''));
+const ownPlan=b=>isPrivate(b)?'pv1':isKpop(b)&&isOnline(b)?'kpon3':'';
+const planFits=(p,batch)=>!p||!p.only||(p.only==='private'?isPrivate(batch):isKpop(batch)&&!isOnline(batch));
+const ONLY={kpop:'K-pop class',private:'Private class'};
+const onlyMsg=p=>`The ${p.name} fee is only for ${ONLY[p.only]} students. Set the matching batch or pick another plan.`;
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const B=id=>id?batches.get(id):null;
+const t12=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
+const daysTxt=d=>{d=(d||[]).slice().sort((a,b)=>DAYS.indexOf(a)-DAYS.indexOf(b));const k=d.join();return k==='Sat,Sun'?'Sat & Sun':k==='Mon,Tue,Wed,Thu,Fri'?'Mon–Fri':k==='Sun'?'Sun only':d.join(', ')};
+const bLabel=b=>b?[b.name,[daysTxt(b.days),t12(b.start)].filter(Boolean).join(' ')].filter(Boolean).join(' · '):'';
+const timeTxt=b=>[t12(b.start),t12(b.end)].filter(Boolean).join('–');
+const bRank=b=>!(b.days||[]).length?2:b.days.every(d=>d==='Sat'||d==='Sun')?0:1;
+const bName=s=>B(s.batchId)?bLabel(B(s.batchId)):(s.batch||'');
+const bSort=(a,b)=>(+!!a.hidden- +!!b.hidden)||(bRank(a)-bRank(b))||String(a.start).localeCompare(String(b.start))||String(a.name).localeCompare(String(b.name));
+const bList=()=>[...batches.values()].sort(bSort);
+const batchOpts=(sel,none)=>`<option value="">${esc(none)}</option>`+bList().filter(b=>!b.hidden||b.id===sel).map(b=>`<option value="${esc(b.id)}" ${b.id===sel?'selected':''}>${esc(bLabel(b))}</option>`).join('');
+const GROUPS={q:{label:'3 months · Groove',short:'3 months',spots:40,bought:'Bought 3 months'},h:{label:'6 months · Rhythm',short:'6 months',spots:30,bought:'Bought 6 months'},y:{label:"1 year · Founders' Circle",short:'1 year',spots:20,bought:'Bought 1 year'}};
+const DEFAULT_DEADLINE='2027-01-10',DUE_DAY=5;
+const DEFAULT_TPL=[
+ {key:'welcome',label:'First reply',next:2,to:'Contacted',text:"Hi {name}! Thank you for your interest in High On Dance. We have {style} classes for {age}. Would you like to book a trial class? Reply with a day that suits you."},
+ {key:'trial',label:'Trial reminder',next:null,to:null,text:"Hi {name}, a reminder that {student}'s trial class at High On Dance is on {trial}. Please arrive 10 minutes early in comfortable clothes and bring water. See you on the floor!"},
+ {key:'after',label:'After the trial',next:2,to:'Trial done',text:"Hi {name}, thank you for coming to the trial class! How did {student} find it? Reply here and we'll help you pick the right batch."},
+ {key:'nudge',label:'Enrolment follow-up',next:4,to:null,text:"Hi {name}, just checking in. Would you like us to reserve a spot in the {style} batch? Reply and we'll share the timings and fees."},
+ {key:'reengage',label:'Re-engage',next:30,to:null,text:"Hi {name}, it's High On Dance! New batches are starting soon. Would you like to try a class? Reply and we'll send you the details."}
+];
+const PKG_TPL=[
+ {key:'p_offer',label:'Package offer',next:3,to:'Messaged',text:"Hi {name}! Thank you for dancing with High On Dance. Our 2027 passes for current students:\n{plans}\nEarly-bird prices till {deadlineDate} or till spots last. Reply 3, 6 or 12 and we'll reserve one for {student}."},
+ {key:'p_ending',label:'Plan ending soon',next:3,to:'Messaged',text:"Hi {name}, {student}'s current plan ends on {ends}. Continue with a pass and save:\n{plans}\nReply 3, 6 or 12 and we'll set it up."},
+ {key:'p_follow',label:'Follow-up',next:4,to:null,text:"Hi {name}, just following up on the 3-month, 6-month and 1-year passes for {student}. Spots are limited. Would you like the details, or shall we reserve one?"},
+ {key:'p_last',label:'Last reminder',next:2,to:null,text:"Hi {name}, a last reminder that our early-bird pass prices close{deadlineOn}. Reply 3, 6 or 12 if you'd like us to reserve one for {student}."},
+ {key:'p_thanks',label:'Thank you (after buying)',next:'',to:null,text:"Hi {name}, thank you for choosing the {bought} pass for {student}! We'll share the schedule here. See you on the floor!"}
+];
+const FEE_TPL=[
+ {key:'f_due',label:'Fee reminder',text:"Hi {name}, a gentle reminder that {student}'s fee of {amount} for {month} is due by {dueDate}. Thank you!"},
+ {key:'f_over',label:'Overdue reminder',text:"Hi {name}, {student}'s fee of {amount} for {month} was due on {dueDate}. Please pay at the earliest so {student} can continue in the batch. Reply here if you have any questions."},
+ {key:'f_thanks',label:'Payment thank-you',text:"Hi {name}, we've received {paid} for {student}'s {period}. Thank you! See you on the floor."}
+];
+
+/* ================= helpers ================= */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const curMonth=()=>today().slice(0,7);
+const addDays=(n,from)=>{const d=from?new Date(from+'T12:00'):new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const addMonths=(from,n)=>{const [y,m,d]=from.split('-').map(Number);const t=new Date(y,m-1+n,1,12);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d,last));return ymd(t)};
+const monthShift=(m,n)=>addMonths(m+'-01',n).slice(0,7);
+const monthEnd=m=>{const [y,mm]=m.split('-').map(Number);return ymd(new Date(y,mm,0,12))};
+const monthName=m=>new Date(m+'-01T12:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+const dueOf=m=>m+'-'+String(DUE_DAY).padStart(2,'0');
+const fmtDay=s=>s?new Date(s+'T12:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'';
+const fmtDate=s=>s?new Date(s+'T12:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+const fmtTrial=s=>s?new Date(s).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+const fmtStamp=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const colorOf=(list,s)=>(list.find(x=>x[0]===s)||list[0])[1];
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const normPhone=(raw,cc)=>{let n=String(raw??'').replace(/\D/g,'');if(!n)return '';if(n.startsWith('00'))return n.slice(2);n=n.replace(/^0+/,'');return n.length<=10?cc+n:n};
+
+/* ================= state ================= */
+let db=null,batches=new Map(),bOpen=null,editBid=null,leads=new Map(),students=new Map(),tplOver=new Map(),pkg={},view='today',q='',fStatus='',sq='',sOffer='',sBatch='',sEnds='',sShow=150,fMonth=curMonth(),fq='',fBatch='',openId=null,openSid=null,editId=null,editSid=null,payFor=null,undo=null,loaded=false;
+$('f-status').innerHTML=STATUSES.map(s=>`<option>${s[0]}</option>`).join('');
+$('s-offer').innerHTML=OFFERS.map(s=>`<option>${s[0]}</option>`).join('');
+
+const plan=id=>{const p=PLANS.find(x=>x.id===id);if(!p)return null;const v=+(pkg.prices||{})[id];return {...p,price:v>0?v:p.price}};
+const planLabel=p=>p?(p.id==='kpo3'||p.id==='kpon3'?`${p.name} – ${inr(p.price)}${p.price%1000?'':` (${p.price/1000}K)`}`:p.s?`${p.name} · ${p.s} classes/month · ${inr(p.price)}`:`${p.name} · ${inr(p.price)}${p.g==='p'?' per session':''} (${ONLY[p.only]} only)`):'No fee plan';
+const planShort=p=>p?(p.s?`${p.g==='m'?'Monthly':GROUPS[p.g].short} · ${p.s} classes`:p.name):'No fee plan';
+const planOpts=(sel,none,batch)=>(none?`<option value="">${esc(none)}</option>`:'')+PLANS.filter(p=>p.id===sel||batch===undefined||planFits(p,batch)).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(planLabel(plan(p.id)))}</option>`).join('');
+const spots=g=>{const v=+(pkg.spots||{})[g];return v>0?v:GROUPS[g].spots};
+const deadline=()=>pkg.deadline||DEFAULT_DEADLINE;
+const plansText=()=>['q','h','y'].map(g=>{const a=plan(g+'8'),b=plan(g+'12');return `• ${GROUPS[g].short}: ${inr(a.price)} (8 classes/month) or ${inr(b.price)} (12 classes/month)`}).join('\n');
+
+const merge=list=>list.map(t=>({...t,...(tplOver.get(t.key)||{})}));
+const tpls=()=>merge(DEFAULT_TPL),ptpls=()=>merge(PKG_TPL),ftpls=()=>merge(FEE_TPL);
+const fill=(text,l)=>text.replace(/\{name\}/g,l.name||'').replace(/\{student\}/g,l.student||l.name||'').replace(/\{style\}/g,l.style||'dance').replace(/\{age\}/g,(l.age||'').toLowerCase()||'all ages').replace(/\{trial\}/g,l.trial?fmtTrial(l.trial):'the booked date');
+const pfill=(text,s)=>text.replace(/\{name\}/g,s.parent||s.student||'').replace(/\{student\}/g,s.student||'').replace(/\{batch\}/g,(B(s.batchId)?.name||s.batch||'the same')).replace(/\{ends\}/g,s.ends?fmtDate(s.ends):'soon')
+  .replace(/\{plans\}/g,plansText()).replace(/\{price3\}/g,inr(plan('q8').price)+' / '+inr(plan('q12').price)).replace(/\{price6\}/g,inr(plan('h8').price)+' / '+inr(plan('h12').price)).replace(/\{price12\}/g,inr(plan('y8').price)+' / '+inr(plan('y12').price))
+  .replace(/\{deadlineDate\}/g,fmtDate(deadline())).replace(/\{deadline\}/g,' Offer valid till '+fmtDate(deadline())+'.').replace(/\{deadlineOn\}/g,' on '+fmtDate(deadline()))
+  .replace(/\{bought\}/g,s.offer==='Bought 1 year'?'1-year':s.offer==='Bought 6 months'?'6-month':s.offer==='Bought 3 months'?'3-month':'new');
+const payPeriod=p=>p?(p.period?monthName(p.period)+' fee':p.plan==='kp3'?'3-month K-pop course':p.plan==='kpo3'?'K-pop 3 Months Course':p.plan==='kpon3'?'3-month K-pop Online Course':p.plan==='pv1'?`${p.sessions||1} private class session${(p.sessions||1)>1?'s':''}`:(plan(p.plan)?.name||'pass')+' pass'):'fee';
+const ffill=(text,s,m,st,p)=>text.replace(/\{name\}/g,s.parent||s.student||'').replace(/\{student\}/g,s.student||'').replace(/\{amount\}/g,inr(st?.amt??st?.due??0)).replace(/\{month\}/g,monthName(m)).replace(/\{dueDate\}/g,fmtDay(dueOf(m))).replace(/\{paid\}/g,inr(p?.amount)).replace(/\{period\}/g,payPeriod(p));
+const waUrl=(phone,msg)=>'https://wa.me/'+String(phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+
+function setStatus(msg,err){const s=$('status');s.textContent=msg||'';s.style.display=msg?'block':'none';s.classList.toggle('err',!!err)}
+
+/* ================= fees logic ================= */
+function feeState(s,m){
+  if(s.left||(s.created&&m<ymd(new Date(s.created)).slice(0,7)))return {k:'off'};
+  const pays=s.payments||[];
+  const cov=pays.find(p=>p.start&&p.end&&p.start<=monthEnd(m)&&p.end>=m+'-01');
+  if(cov)return {k:'pkg',p:cov};
+  const P=plan(s.feePlan);if(!P)return {k:'noplan'};
+  if(P.g==='p'){const sp=pays.filter(p=>p.plan===P.id&&(p.date||'').startsWith(m)),paid=sp.reduce((a,p)=>a+(+p.amount||0),0);return sp.length?{k:'paid',paid,due:paid,p:sp[sp.length-1]}:{k:'session',price:P.price}}
+  const late=m<curMonth()||(m===curMonth()&&today()>dueOf(m));
+  if(P.g!=='m')return {k:late?'over':'due',due:P.price,paid:0,amt:P.price,renew:true,late};
+  const mp=pays.filter(p=>p.period===m),paid=mp.reduce((a,p)=>a+(+p.amount||0),0),due=mp.length?Math.max(...mp.map(p=>+p.due||0)):P.price;
+  if(mp.length&&paid>=due)return {k:'paid',paid,due,p:mp[mp.length-1]};
+  return {k:paid?'part':(late?'over':'due'),paid,due,amt:due-paid,late};
+}
+const isLate=st=>st.k==='over'||(st.k==='part'&&st.late);
+
+/* ================= header ================= */
+function drawHeader(){
+  const t={today:'Leads',all:'Leads',pkg:'Packages',fees:'Fees',batch:'Batches',tpl:'Settings'}[view];
+  $('hTitle').textContent=t;
+  $('addBtn').textContent=view==='batch'?'+ Add batch':view==='pkg'||view==='fees'?'+ Add student':'+ Add lead';
+  let list,vals;
+  if(view==='batch'){const act=[...students.values()].filter(s=>!s.left);list=[['In a batch','#CAF000'],['No batch yet','#4a4e55']];vals=[act.filter(s=>B(s.batchId)).length,act.filter(s=>!B(s.batchId)).length]}
+  else if(view==='fees'){const st=[...students.values()].map(s=>feeState(s,fMonth));list=[['Paid','#CAF000'],['Pass','#8fae00'],['Due','#F7F7F4'],['Part paid','#A99BFF'],['Overdue','#FF6B5A'],['Per session','#6F56FF'],['No plan','#4a4e55']];const k={Paid:'paid',Pass:'pkg',Due:'due','Part paid':'part',Overdue:'over','Per session':'session','No plan':'noplan'};vals=list.map(([n])=>st.filter(x=>x.k===k[n]).length)}
+  else if(view==='pkg'){list=OFFERS;vals=OFFERS.map(([o])=>[...students.values()].filter(s=>(s.offer||'Not contacted')===o).length)}
+  else{list=STATUSES;vals=STATUSES.map(([o])=>[...leads.values()].filter(l=>l.status===o).length)}
+  const n=vals.reduce((a,b)=>a+b,0)||1;
+  $('pipe').innerHTML=list.map(([s,c],i)=>vals[i]?`<div style="width:${vals[i]/n*100}%;background:${c}"></div>`:'').join('');
+  $('legend').innerHTML=list.map(([s,c],i)=>`<span><span class="dot" style="background:${c}"></span><b>${vals[i]}</b>${esc(s)}</span>`).join('')+(view==='fees'?`<span>· ${esc(monthName(fMonth))}</span>`:'');
+}
+
+/* ================= rows ================= */
+function row(l,why){
+  const t=tpls(),open=!['Enrolled','Lost'].includes(l.status);
+  let best=t[0];
+  if(l.status==='Trial booked')best=l.trial&&new Date(l.trial)<new Date()?t[2]:t[1];
+  else if(l.status==='Trial done'||l.status==='Contacted')best=t[3];
+  else if(l.status==='Lost')best=t[4];
+  const overdue=open&&l.next&&l.next<today();
+  return `<div class="row"><div>
+    <button class="nm" data-open="${esc(l.id)}">${esc(l.name)}${l.student&&l.student!==l.name?` <span class="meta">for ${esc(l.student)}</span>`:''}</button>
+    <div class="meta"><span class="chip"><span class="dot" style="background:${colorOf(STATUSES,l.status)}"></span>${esc(l.status)}</span>${esc([B(l.batchId)?bLabel(B(l.batchId)):l.style,l.age,l.branch].filter(Boolean).join(' · '))}</div>
+    <div class="meta">${why?esc(why)+' · ':''}${l.trial?'Trial '+esc(fmtTrial(l.trial))+' · ':''}${l.next&&open?`<span class="${overdue?'due':''}">Follow up ${esc(fmtDay(l.next))}${overdue?' (overdue)':''}</span>`:''}</div>
+  </div><div class="acts">
+    <a class="btn wa sm" href="${esc(waUrl(l.phone,fill(best.text,l)))}" target="_blank" rel="noopener" data-send="${esc(l.id)}" data-tpl="${best.key}">WhatsApp: ${esc(best.label)}</a>
+    <button class="btn sm" data-open="${esc(l.id)}">Open</button>
+  </div></div>`;
+}
+function bestP(s){const t=ptpls(),o=s.offer||'Not contacted',ends=s.ends&&s.ends<=addDays(21);
+  if(BOUGHT.includes(o))return t[4];
+  if(o==='Not contacted')return ends?t[1]:t[0];
+  if(deadline()>=today()&&deadline()<=addDays(3))return t[3];
+  return t[2];}
+function srow(s,why){
+  const o=s.offer||'Not contacted',open=!CLOSED.includes(o),b=bestP(s),overdue=open&&s.next&&s.next<today();
+  return `<div class="row"><div>
+    <button class="nm" data-sopen="${esc(s.id)}">${esc(s.student)}${s.parent?` <span class="meta">· ${esc(s.parent)}</span>`:''}</button>
+    <div class="meta"><span class="chip"><span class="dot" style="background:${colorOf(OFFERS,o)}"></span>${esc(o)}</span>${esc([bName(s),s.feePlan?planShort(plan(s.feePlan)):s.plan,s.branch].filter(Boolean).join(' · '))}</div>
+    <div class="meta">${[why?esc(why):'',s.ends?'Plan ends '+esc(fmtDate(s.ends)):'',s.next&&open?`<span class="${overdue?'due':''}">Follow up ${esc(fmtDay(s.next))}${overdue?' (overdue)':''}</span>`:''].filter(Boolean).join(' · ')}</div>
+  </div><div class="acts">
+    <a class="btn wa sm" href="${esc(waUrl(s.phone,pfill(b.text,s)))}" target="_blank" rel="noopener" data-ssend="${esc(s.id)}" data-tpl="${b.key}">WhatsApp: ${esc(b.label)}</a>
+    <button class="btn sm" data-sopen="${esc(s.id)}">Open</button>
+  </div></div>`;
+}
+function frow(s,m){
+  const st=feeState(s,m),P=plan(s.feePlan),ft=ftpls(),rem=(s.feeReminded||{})[m];
+  let info='',acts='';
+  if(st.k==='paid'){info=`<span class="ok">Paid ${esc(inr(st.paid))}</span> on ${esc(fmtDay(st.p.date))} · ${esc(st.p.method||'')}`;
+    acts=`<a class="btn wa sm" href="${esc(waUrl(s.phone,ffill(ft[2].text,s,m,st,st.p)))}" target="_blank" rel="noopener" data-ssend="${esc(s.id)}" data-tpl="f_thanks" data-m="${m}">WhatsApp: Thank you</a>`}
+  else if(st.k==='pkg'){info=`<span class="ok">${esc(plan(st.p.plan)?.name||'Pass')}</span> · covered till ${esc(fmtDate(st.p.end))}`}
+  else if(st.k==='session'){info=`${esc(inr(st.price))} per session · no sessions paid for in ${esc(monthName(m))}`}
+  else if(st.k==='noplan'){info='Choose a fee plan to track this student\'s fees';acts=`<select data-setplan="${esc(s.id)}" aria-label="Fee plan for ${esc(s.student)}">${planOpts('','Choose plan…',bName(s))}</select>`}
+  else{const t=isLate(st)?ft[1]:ft[0];
+    info=`<span class="${isLate(st)?'due':''}">${st.renew?'Pass ended · renewal ':''}${esc(inr(st.amt))} ${isLate(st)?'overdue (due '+esc(fmtDay(dueOf(m)))+')':'due by '+esc(fmtDay(dueOf(m)))}</span>${st.paid?` · ${esc(inr(st.paid))} paid of ${esc(inr(st.due))}`:''}${rem?` · Reminded ${esc(fmtDay(ymd(new Date(rem))))}`:''}`;
+    acts=`<a class="btn wa sm" href="${esc(waUrl(s.phone,ffill(t.text,s,m,st)))}" target="_blank" rel="noopener" data-ssend="${esc(s.id)}" data-tpl="${t.key}" data-m="${m}">WhatsApp: ${esc(t.label)}</a>`}
+  if(st.k!=='noplan')acts+=`<button class="btn sm cta" type="button" data-pay="${esc(s.id)}" data-m="${m}">Record payment</button>`;
+  return `<div class="row"><div>
+    <button class="nm" data-sopen="${esc(s.id)}">${esc(s.student)}${s.parent?` <span class="meta">· ${esc(s.parent)}</span>`:''}</button>
+    <div class="meta">${P?`<span class="chip">${esc(planShort(P))}</span>`:''}${esc([bName(s),s.branch].filter(Boolean).join(' · '))}</div>
+    <div class="meta">${info}</div>
+  </div><div class="acts">${acts}</div></div>`;
+}
+const block=(title,items,fn,why,emptyMsg,arg)=>`<section><h2>${esc(title)} <small>${items.length}</small></h2>${items.length?`<div class="list">${items.slice(0,100).map(x=>arg!==undefined?fn(x,arg):fn(x,typeof why==='function'?why(x):why)).join('')}</div>${items.length>100?`<p class="help">Showing the first 100.</p>`:''}`:`<div class="empty">${esc(emptyMsg)}</div>`}</section>`;
+
+/* ================= views ================= */
+function drawToday(){
+  const all=[...leads.values()].filter(l=>!['Enrolled','Lost'].includes(l.status)),t=today(),soon=addDays(2);
+  const trials=all.filter(l=>l.status==='Trial booked'&&l.trial&&ymd(new Date(l.trial))>=t&&ymd(new Date(l.trial))<=soon).sort((a,b)=>a.trial.localeCompare(b.trial));
+  const tIds=new Set(trials.map(l=>l.id));
+  const newOnes=all.filter(l=>l.status==='New'&&!tIds.has(l.id));
+  const nIds=new Set(newOnes.map(l=>l.id));
+  const due=all.filter(l=>l.next&&l.next<=t&&!tIds.has(l.id)&&!nIds.has(l.id)).sort((a,b)=>a.next.localeCompare(b.next));
+  const st=[...students.values()].filter(s=>!CLOSED.includes(s.offer||'Not contacted')&&!s.left);
+  const ending=st.filter(s=>s.ends&&s.ends>=t&&s.ends<=addDays(14)&&(s.offer||'Not contacted')==='Not contacted').sort((a,b)=>a.ends.localeCompare(b.ends));
+  const eIds=new Set(ending.map(s=>s.id));
+  const sdue=st.filter(s=>s.next&&s.next<=t&&!eIds.has(s.id)&&(s.offer||'Not contacted')!=='Not contacted').sort((a,b)=>a.next.localeCompare(b.next));
+  const m=curMonth(),fs=[...students.values()].map(s=>[s,feeState(s,m)]);
+  const fOver=fs.filter(([,x])=>isLate(x)).map(([s])=>s),fDue=fs.filter(([,x])=>(x.k==='due'||x.k==='part')&&!isLate(x)).map(([s])=>s);
+  if(!leads.size&&!students.size)return `<div class="empty"><p>Nothing here yet. Add an enquiry, or import your students in Students &amp; packages.</p><button class="btn cta" type="button" data-add>+ Add lead</button></div>`;
+  const hasFees=[...students.values()].some(s=>s.feePlan);
+  return block('Trials in the next 2 days',trials,row,'Send a reminder','No trial classes coming up.')+
+         block('New enquiries to reply to',newOnes,row,l=>'Added '+fmtStamp(l.created),'Everyone new has had a reply.')+
+         block('Lead follow-ups due',due,row,'','No lead follow-ups due today.')+
+         (hasFees?block('Fees overdue · '+monthName(m),fOver,frow,'','No overdue fees this month.',m)+(t<=dueOf(m)?block('Fees due by '+fmtDay(dueOf(m)),fDue,frow,'','Everyone has paid for this month.',m):''):'')+
+         (students.size?block('Plans ending in the next 14 days',ending,srow,'Offer a pass','No plans ending soon without an offer.')+
+         block('Package follow-ups due',sdue,srow,'','No package follow-ups due today.'):'');
+}
+function drawAll(){
+  const ql=q.toLowerCase();
+  const items=[...leads.values()].filter(l=>(!fStatus||l.status===fStatus)&&(!ql||[l.name,l.student,l.phone,l.style,l.notes].join(' ').toLowerCase().includes(ql))).sort((a,b)=>(b.created||0)-(a.created||0));
+  return `<div class="bar"><input id="q" type="search" placeholder="Search name, number, style, notes" value="${esc(q)}" aria-label="Search leads"><select id="fs" aria-label="Filter by status"><option value="">All statuses</option>${STATUSES.map(s=>`<option ${s[0]===fStatus?'selected':''}>${s[0]}</option>`).join('')}</select><button class="btn" type="button" id="csv">Copy as CSV</button></div><div id="allList">${items.length?`<div class="list">${items.map(l=>row(l)).join('')}</div>`:`<div class="empty">${leads.size?'No leads match.':'No leads yet.'}</div>`}</div>`;
+}
+function stuFiltered(){
+  const ql=sq.toLowerCase(),t=today();
+  return [...students.values()].filter(s=>(!sOffer||(s.offer||'Not contacted')===sOffer)&&(!sBatch||bName(s)===sBatch)&&(!sEnds||(s.ends&&s.ends>=t&&s.ends<=addDays(+sEnds)))&&(!ql||[s.student,s.parent,s.phone,bName(s),s.notes].join(' ').toLowerCase().includes(ql)))
+    .sort((a,b)=>(a.ends||'9999').localeCompare(b.ends||'9999')||String(a.student).localeCompare(String(b.student)));
+}
+function stuList(){const items=stuFiltered();return `<div id="stuList"><p class="help" style="margin-bottom:8px">${items.length} of ${students.size} students · sorted by plan end date</p>${items.length?`<div class="list">${items.slice(0,sShow).map(s=>srow(s)).join('')}</div>${items.length>sShow?`<p style="text-align:center"><button class="btn" type="button" id="more">Show more (${items.length-sShow} left)</button></p>`:''}`:`<div class="empty">${students.size?'No students match.':'No students yet.'}</div>`}</div>`}
+const batchesOf=()=>[...new Set([...students.values()].map(bName).filter(Boolean))].sort();
+function drawPkg(){
+  const all=[...students.values()],c=o=>all.filter(s=>(s.offer||'Not contacted')===o).length,reached=all.filter(s=>(s.offer||'Not contacted')!=='Not contacted').length;
+  if(!students.size)return `<div class="empty"><p>Import your student list from Excel to start following up on the 3-month, 6-month and 1-year passes.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn cta" type="button" id="impOpen">Import from Excel</button><button class="btn" type="button" data-sadd>+ Add one student</button></div></div>`;
+  const spotTile=g=>{const sold=c(GROUPS[g].bought),n=spots(g);return `<div class="kpi l"><b>${sold} / ${n}</b><span>${esc(GROUPS[g].short)} passes sold · ${Math.max(0,n-sold)} spots left</span><div class="meter"><i style="width:${Math.min(100,sold/n*100)}%"></i></div></div>`};
+  return `<div class="kpis"><div class="kpi"><b>${all.length}</b><span>students</span></div><div class="kpi"><b>${reached}</b><span>offered so far (${Math.round(reached/all.length*100)}%)</span></div>${spotTile('q')}${spotTile('h')}${spotTile('y')}<div class="kpi"><b>${c('Interested')}</b><span>interested, follow up</span></div></div>
+  <p class="help" style="margin:-6px 0 12px">Early-bird prices till ${esc(fmtDate(deadline()))} or till spots last.</p>
+  <div class="bar"><input id="sq" type="search" placeholder="Search student, parent, number, batch" value="${esc(sq)}" aria-label="Search students">
+   <select id="sOffer" aria-label="Package status"><option value="">All package statuses</option>${OFFERS.map(s=>`<option ${s[0]===sOffer?'selected':''}>${s[0]}</option>`).join('')}</select>
+   <select id="sBatch" aria-label="Batch"><option value="">All batches</option>${batchesOf().map(b=>`<option ${b===sBatch?'selected':''}>${esc(b)}</option>`).join('')}</select>
+   <select id="sEnds" aria-label="Plan ends"><option value="">Any plan end date</option>${[14,30,60,90].map(d=>`<option value="${d}" ${String(d)===sEnds?'selected':''}>Plan ends within ${d} days</option>`).join('')}</select></div>
+  <div class="bar"><button class="btn" type="button" id="impOpen">Import from Excel</button><button class="btn" type="button" data-sadd>+ Add student</button><button class="btn" type="button" id="scsv">Copy as CSV</button></div>`+stuList();
+}
+function feeRows(){
+  const m=fMonth,ql=fq.toLowerCase();
+  return [...students.values()].filter(s=>(!fBatch||bName(s)===fBatch)&&(!ql||[s.student,s.parent,s.phone,bName(s)].join(' ').toLowerCase().includes(ql))).map(s=>[s,feeState(s,m)]).filter(([,x])=>x.k!=='off');
+}
+function feeLists(){
+  const m=fMonth,rs=feeRows(),by=k=>rs.filter(([,x])=>k(x)).map(([s])=>s).sort((a,b)=>String(a.student).localeCompare(String(b.student)));
+  return `<div id="feeLists">`+block('Overdue',by(isLate),frow,'','No overdue fees.',m)+block('Due',by(x=>(x.k==='due'||x.k==='part')&&!isLate(x)),frow,'','Nothing left to collect.',m)+block('Paid',by(x=>x.k==='paid'),frow,'','No payments recorded yet.',m)+block('On a pass',by(x=>x.k==='pkg'),frow,'','No one on a pass this month.',m)+(rs.some(([,x])=>x.k==='session')?block('Private classes · paid per session',by(x=>x.k==='session'),frow,'','',m):'')+block('No fee plan yet',by(x=>x.k==='noplan'),frow,'','Every student has a fee plan.',m)+`</div>`;
+}
+function drawFees(){
+  if(!students.size)return `<div class="empty"><p>Import your students first (Students &amp; packages), then set each student's fee plan here.</p><button class="btn cta" type="button" id="impOpen">Import from Excel</button></div>`;
+  const m=fMonth,rs=feeRows(),sum=f=>rs.reduce((a,[,x])=>a+f(x),0);
+  const expected=sum(x=>x.k==='paid'||x.k==='due'||x.k==='part'||x.k==='over'?(x.due||0):0);
+  const outstanding=sum(x=>['due','part','over'].includes(x.k)?(x.amt||0):0),late=sum(x=>isLate(x)?(x.amt||0):0),lateN=rs.filter(([,x])=>isLate(x)).length;
+  const collected=[...students.values()].flatMap(s=>s.payments||[]).filter(p=>(p.date||'').startsWith(m)).reduce((a,p)=>a+(+p.amount||0),0);
+  const months=[...Array(9)].map((_,i)=>monthShift(curMonth(),1-i));
+  return `<div class="bar"><select id="fMonth" aria-label="Month">${months.map(x=>`<option value="${x}" ${x===m?'selected':''}>${esc(monthName(x))}</option>`).join('')}</select>
+   <input id="fq" type="search" placeholder="Search student, parent, number" value="${esc(fq)}" aria-label="Search fees">
+   <select id="fBatch" aria-label="Batch"><option value="">All batches</option>${batchesOf().map(b=>`<option ${b===fBatch?'selected':''}>${esc(b)}</option>`).join('')}</select>
+   <button class="btn" type="button" id="pcsv">Copy payments as CSV</button></div>
+  <div class="kpis"><div class="kpi l"><b>${esc(inr(collected))}</b><span>collected in ${esc(monthName(m))} (all payments)</span></div><div class="kpi"><b>${esc(inr(outstanding))}</b><span>still to collect of ${esc(inr(expected))} fees due</span></div><div class="kpi r"><b>${esc(inr(late))}</b><span>overdue · ${lateN} students</span></div><div class="kpi"><b>${esc(fmtDay(dueOf(m)))}</b><span>due date for ${esc(monthName(m))}</span></div></div>`+feeLists();
+}
+function drawBatches(){
+  const act=[...students.values()].filter(s=>!s.left),openL=[...leads.values()].filter(l=>!['Enrolled','Lost'].includes(l.status));
+  const list=bList(),inB=id=>act.filter(s=>s.batchId===id),lB=id=>openL.filter(l=>l.batchId===id);
+  const upT=l=>l.status==='Trial booked'&&l.trial&&ymd(new Date(l.trial))>=today(),join=l=>l.status==='Trial done';
+  const tB=id=>lB(id).filter(upT).sort((a,c)=>a.trial.localeCompare(c.trial)),jB=id=>lB(id).filter(join);
+  const un=act.filter(s=>!B(s.batchId)),groups=new Map();un.forEach(s=>{const k=s.batch||'(no batch in sheet)';groups.set(k,[...(groups.get(k)||[]),s])});
+  const card=b=>{const n=inB(b.id).length,cap=+b.capacity||0,lc=lB(b.id).length,open=bOpen===b.id,tt=tB(b.id),jj=jB(b.id);
+    const hl=tt.length||jj.length?`<span style="display:flex;flex-wrap:wrap;gap:6px">${tt.length?`<span class="chip"><span class="dot" style="background:var(--vio)"></span>${tt.length} trial${tt.length>1?'s':''} · next ${esc(fmtTrial(tt[0].trial))}</span>`:''}${jj.length?`<span class="chip" style="background:#2b3a05"><span class="dot" style="background:var(--lime)"></span>${jj.length} joining (trial done)</span>`:''}</span>`:'';
+    return `<button class="bcard${b.hidden?' dim':''}${tt.length||jj.length?' hot':''}" type="button" data-bopen="${esc(b.id)}" aria-expanded="${open}"><span class="bn">${esc(b.name)}${b.hidden?' (hidden)':''}</span><span class="meta">${esc([daysTxt(b.days),timeTxt(b)].filter(Boolean).join(' · ')||'Days and time not set')}</span>${ownPlan(b.name)?`<span class="meta">${esc(ownPlan(b.name)==='pv1'?inr(plan('pv1').price)+' per session':'Online course · 3 months · '+inr(plan('kpon3').price))}</span>`:''}<span class="meta">${esc([b.age,b.studio,b.coach].filter(Boolean).join(' · '))}</span><span class="cnt">${n}${cap?` / ${cap}`:''}<small>students${lc?` · ${lc} lead${lc>1?'s':''}`:''}</small></span>${hl}${cap?`<span class="meter"><i style="width:${Math.min(100,n/cap*100)}%"></i></span>`:''}</button>`+(open?detail(b):'')};
+  const detail=b=>{const ss=inB(b.id).sort((a,c)=>String(a.student).localeCompare(String(c.student))),ll=lB(b.id);
+    return `<div class="bdetail"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><b style="flex:1">${esc(bLabel(b))}</b><button class="btn sm" type="button" data-bedit="${esc(b.id)}">Edit batch</button><button class="btn sm" type="button" data-bcsv="${esc(b.id)}">Copy list</button></div>
+    <div class="sub" style="margin-top:4px">Students (${ss.length})</div>${ss.length?`<ul class="log">${ss.map(s=>`<li><button class="nm btn sm" type="button" data-sopen="${esc(s.id)}">${esc(s.student)}</button>${esc([s.parent,'+'+s.phone].filter(Boolean).join(' · '))}</li>`).join('')}</ul>`:'<p class="help">No students in this batch yet.</p>'}
+    ${(()=>{const tt=tB(b.id),jj=jB(b.id),rest=ll.filter(l=>!upT(l)&&!join(l)),li=(l,x)=>`<li><button class="nm btn sm" type="button" data-open="${esc(l.id)}">${esc(l.name)}</button>${esc(x)}</li>`;
+      return (tt.length?`<div class="sub"><span class="dot" style="background:var(--vio)"></span>Upcoming trials (${tt.length})</div><ul class="log">${tt.map(l=>li(l,fmtTrial(l.trial))).join('')}</ul>`:'')+
+        (jj.length?`<div class="sub"><span class="dot" style="background:var(--lime)"></span>Joining soon · trial done (${jj.length})</div><ul class="log">${jj.map(l=>li(l,l.next?'Follow up '+fmtDay(l.next):'Trial done')).join('')}</ul>`:'')+
+        `<div class="sub">Other open leads (${rest.length})</div>${rest.length?`<ul class="log">${rest.map(l=>li(l,l.status)).join('')}</ul>`:'<p class="help">None.</p>'}`})()}</div>`};
+  const sec=(title,items)=>items.length?`<section><h2>${esc(title)} <small>${items.length} batches · ${items.reduce((a,b)=>a+inB(b.id).length,0)} students</small></h2><div class="bcards">${items.map(card).join('')}</div></section>`:'';
+  const we=b=>bRank(b)===0,vis=list.filter(b=>!b.hidden);
+  return `<div class="kpis"><div class="kpi"><b>${vis.length}</b><span>batches</span></div><div class="kpi l"><b>${act.length-un.length}</b><span>students in a batch</span></div><div class="kpi${un.length?' r':''}"><b>${un.length}</b><span>students with no batch yet</span></div><div class="kpi"><b>${openL.filter(l=>B(l.batchId)&&upT(l)).length}</b><span>upcoming trials in a batch</span></div><div class="kpi l"><b>${openL.filter(l=>B(l.batchId)&&join(l)).length}</b><span>joining soon (trial done)</span></div></div>
+  ${(()=>{const hot=list.filter(b=>!b.hidden&&(tB(b.id).length||jB(b.id).length));return hot.length?`<p class="help" style="margin:-6px 0 12px">Batches with trials or joiners coming up: ${esc(hot.map(b=>bLabel(b)).join(' · '))}</p>`:''})()}
+  <div class="bar"><button class="btn cta" type="button" data-badd>+ Add batch</button></div>
+  ${un.length?`<section><h2>Assign a batch <small>${un.length} students</small></h2><p class="help" style="margin-bottom:10px">Grouped by the batch name in your Excel sheet. Pick the matching batch and tap Assign to move the whole group, or open a student to set it one by one.</p><div class="list">${[...groups.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,ss],i)=>`<div class="row"><div><b>${esc(k)}</b><div class="meta">${ss.length} student${ss.length>1?'s':''}: ${esc(ss.slice(0,6).map(s=>s.student).join(', '))}${ss.length>6?'…':''}</div></div><div class="acts"><select id="ga-${i}" aria-label="Batch for ${esc(k)}">${batchOpts('','Choose batch…')}</select><button class="btn sm cta" type="button" data-gassign="${i}" data-key="${esc(k)}">Assign</button></div></div>`).join('')}</div></section>`:''}
+  ${sec('Weekends',vis.filter(we))}${sec('Weekdays',vis.filter(b=>bRank(b)===1))}${sec('Days not set',vis.filter(b=>bRank(b)===2))}${sec('Hidden',list.filter(b=>b.hidden))}
+  ${!batches.size?'<div class="empty">No batches yet. Tap + Add batch.</div>':''}`;
+}
+function drawTpl(){
+  const ed=(t,days)=>`<div class="tpl" style="margin-bottom:10px"><div class="h"><span>${esc(t.label)}</span></div>
+   <label>Message<textarea id="t-${t.key}">${esc(t.text)}</textarea></label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">${days?`<label>Next follow-up (days)<input id="tn-${t.key}" type="number" min="0" max="365" value="${t.next??''}" placeholder="none" style="width:140px"></label>`:''}
+   <button class="btn sm cta" type="button" data-savetpl="${t.key}">Save</button><button class="btn sm" type="button" data-resettpl="${t.key}">Reset to default</button></div></div>`;
+  return `<section><h2>Prices (2027 rate card)</h2><p class="help" style="margin-bottom:10px">Used for fees, the pass messages and spot counts. Monthly fees are due by the ${DUE_DAY}th; a month joined part-way is charged for the classes left.</p>
+   <div class="scroll"><table><thead><tr><th>Plan</th><th>8 classes / month</th><th>12 classes / month</th><th>Spots</th></tr></thead><tbody>
+   ${['m','q','h','y'].map(g=>`<tr><td>${esc(g==='m'?'Monthly':GROUPS[g].label)}</td><td><input id="pr-${g}8" type="number" min="0" value="${plan(g+'8').price}" aria-label="Price, 8 classes"></td><td><input id="pr-${g}12" type="number" min="0" value="${plan(g+'12').price}" aria-label="Price, 12 classes"></td><td>${g==='m'?'—':`<input id="sp-${g}" type="number" min="0" value="${spots(g)}" aria-label="Spots">`}</td></tr>`).join('')}
+   <tr><td>K-pop course · 3 months<br><span class="meta">K-pop class only</span></td><td colspan="2"><input id="pr-kp3" type="number" min="0" value="${plan('kp3').price}" aria-label="K-pop course price"></td><td>—</td></tr>
+   <tr><td>K-pop – 3 Months Course</td><td colspan="2"><input id="pr-kpo3" type="number" min="0" value="${plan('kpo3').price}" aria-label="K-pop 3 Months Course price"></td><td>—</td></tr>
+   <tr><td>K-pop Online Course – 3 Months<br><span class="meta">Online course, not a private class</span></td><td colspan="2"><input id="pr-kpon3" type="number" min="0" value="${plan('kpon3').price}" aria-label="K-pop Online Course price"></td><td>—</td></tr>
+   <tr><td>Private class · per session<br><span class="meta">Private class only</span></td><td colspan="2"><input id="pr-pv1" type="number" min="0" value="${plan('pv1').price}" aria-label="Private class price per session"></td><td>—</td></tr>
+   </tbody></table></div>
+   <div class="grid" style="margin-top:12px"><label>Early-bird prices valid till<input id="pk-deadline" type="date" value="${esc(deadline())}"></label></div>
+   <p style="margin-top:10px"><button class="btn cta sm" type="button" id="pkSave">Save prices</button></p></section>
+   <section><h2>Fee messages</h2><p class="help" style="margin-bottom:10px">Placeholders: {name}, {student}, {amount} amount due, {month}, {dueDate}, {paid} amount received, {period} what it was for.</p>${ftpls().map(t=>ed(t,false)).join('')}</section>
+   <section><h2>Package messages</h2><p class="help" style="margin-bottom:10px">Placeholders: {name} parent or student, {student}, {batch}, {ends} plan end date, {plans} all three passes with prices, {deadlineDate}, {deadlineOn}, {bought}.</p>${ptpls().map(t=>ed(t,true)).join('')}</section>
+   <section><h2>Lead messages</h2><p class="help" style="margin-bottom:10px">Placeholders: {name} contact, {student}, {style}, {age}, {trial} trial date and time. "Next follow-up" is how many days later the contact comes back to Today after you send it.</p>${tpls().map(t=>ed(t,true)).join('')}</section>`;
+}
+function draw(){
+  drawHeader();
+  const ae=document.activeElement,swap=(id,html)=>{const tmp=document.createElement('div');tmp.innerHTML=html;$(id).replaceWith(tmp.firstElementChild)};
+  if(view==='all'&&ae&&ae.id==='q'){const tmp=document.createElement('div');tmp.innerHTML=drawAll();$('allList').replaceWith(tmp.querySelector('#allList'))}
+  else if(view==='pkg'&&ae&&ae.id==='sq'&&$('stuList'))swap('stuList',stuList());
+  else if(view==='fees'&&ae&&ae.id==='fq'&&$('feeLists'))swap('feeLists',feeLists());
+  else if(view==='tpl'&&$('view').querySelector('.tpl')&&$('view').contains(ae)){}
+  else $('view').innerHTML=view==='today'?drawToday():view==='all'?drawAll():view==='pkg'?drawPkg():view==='fees'?drawFees():view==='batch'?drawBatches():drawTpl();
+  if(openId)drawLead();
+  if(openSid)drawStu();
+}
+
+/* ================= panels ================= */
+function drawLead(){
+  const l=leads.get(openId);if(!l){closeOv('leadOv');return}
+  const keep=$('custom')?.value||'';
+  $('leadPanel').innerHTML=`<div class="ph"><div><h2 id="leadName">${esc(l.name)}</h2><div class="meta">${l.student&&l.student!==l.name?'Student: '+esc(l.student)+' · ':''}+${esc(l.phone)} · ${esc([B(l.batchId)?bLabel(B(l.batchId)):'',l.style,l.age,l.branch,l.source].filter(Boolean).join(' · '))}</div></div><div class="sp"></div><button class="btn sm" type="button" data-close="leadOv">Close</button></div>
+  <div class="grid" style="margin-top:14px">
+   <label>Status<select id="d-status">${STATUSES.map(s=>`<option ${s[0]===l.status?'selected':''}>${s[0]}</option>`).join('')}</select></label>
+   <label>Trial class<input id="d-trial" type="datetime-local" value="${esc(l.trial||'')}"></label>
+   <label>Next follow-up<input id="d-next" type="date" value="${esc(l.next||'')}"></label>
+   <label>Batch<select id="d-batchId">${batchOpts(l.batchId||'','Not decided yet')}</select></label>
+  </div>
+  ${l.notes?`<div class="sub">Notes</div><p style="margin:0;white-space:pre-wrap">${esc(l.notes)}</p>`:''}
+  <div class="sub">Send on WhatsApp</div>
+  <div class="tpls">${tpls().map(t=>{const m=fill(t.text,l);return `<div class="tpl"><div class="h"><span>${esc(t.label)}</span><a class="btn wa sm" href="${esc(waUrl(l.phone,m))}" target="_blank" rel="noopener" data-send="${esc(l.id)}" data-tpl="${t.key}">Open in WhatsApp</a></div><p>${esc(m)}</p></div>`}).join('')}
+   <div class="tpl"><label>Your own message<textarea id="custom" placeholder="Type a message…">${esc(keep)}</textarea></label><div><a class="btn wa sm" id="customSend" href="${esc(waUrl(l.phone,keep))}" target="_blank" rel="noopener" data-send="${esc(l.id)}" data-tpl="custom">Open in WhatsApp</a></div></div>
+  </div>
+  <div class="sub">Activity</div>
+  <ul class="log">${(l.log||[]).slice().reverse().map(e=>`<li>${esc(fmtStamp(e.t))} · <b>${esc(e.what)}</b></li>`).join('')||'<li>No activity yet.</li>'}</ul>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" type="button" data-edit="${esc(l.id)}">Edit details</button><button class="btn del" type="button" id="delBtn">Delete lead</button></div>`;
+}
+function drawStu(){
+  const s=students.get(openSid);if(!s){closeOv('stuOv');return}
+  const keep=$('scustom')?.value||'',m=curMonth(),st=feeState(s,m);
+  const pays=(s.payments||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  $('stuPanel').innerHTML=`<div class="ph"><div><h2 id="stuName">${esc(s.student)}</h2><div class="meta">${s.parent?'Parent: '+esc(s.parent)+' · ':''}+${esc(s.phone)} · ${esc([bName(s),s.branch].filter(Boolean).join(' · '))}${s.left?' · Stopped attending':''}</div></div><div class="sp"></div><button class="btn sm" type="button" data-close="stuOv">Close</button></div>
+  <div class="grid" style="margin-top:14px">
+   <label>Batch<select id="ds-batchId">${batchOpts(s.batchId||'','No batch yet')}</select>${!s.batchId&&s.batch?`<span class="help">From your sheet: ${esc(s.batch)}</span>`:''}</label>
+   <label>Fee plan<select id="ds-feePlan">${planOpts(s.feePlan,'No fee plan',bName(s))}</select></label>
+   <label>Package status<select id="ds-offer">${OFFERS.map(o=>`<option ${o[0]===(s.offer||'Not contacted')?'selected':''}>${o[0]}</option>`).join('')}</select></label>
+   <label>Current plan ends<input id="ds-ends" type="date" value="${esc(s.ends||'')}"></label>
+   <label>Next follow-up<input id="ds-next" type="date" value="${esc(s.next||'')}"></label>
+  </div>
+  ${s.plan&&!s.feePlan?`<p class="help">Plan from your sheet: ${esc(s.plan)}</p>`:''}
+  <div class="sub">Fees · ${esc(monthName(m))}</div>
+  <div class="calc" style="margin-top:0">${st.k==='paid'?`<span class="ok">Paid ${esc(inr(st.paid))}</span> on ${esc(fmtDay(st.p.date))}`:st.k==='pkg'?`On ${esc(plan(st.p.plan)?.name||'a pass')} till ${esc(fmtDate(st.p.end))}`:st.k==='noplan'?'Choose a fee plan above to track fees.':st.k==='session'?`${esc(inr(st.price))} per session. No sessions paid for this month.`:st.k==='off'?'Stopped attending. No fees due.':`<span class="${isLate(st)?'due':''}">${esc(inr(st.amt))} ${isLate(st)?'overdue':'due by '+esc(fmtDay(dueOf(m)))}</span>`}
+   ${st.k!=='noplan'&&st.k!=='off'?` <button class="btn sm cta" type="button" data-pay="${esc(s.id)}" data-m="${m}" style="margin-inline-start:10px">Record payment</button>`:''}</div>
+  <div class="sub">Payments</div>
+  <ul class="log">${pays.map(p=>`<li><b>${esc(inr(p.amount))}</b> · ${esc(payPeriod(p))}${p.classes?` (${esc(p.classes)} classes)`:''} · ${esc(p.method||'')} · ${esc(fmtDate(p.date))}${p.note?' · '+esc(p.note):''} <button class="btn sm" type="button" data-delpay="${esc(p.id)}">Remove</button></li>`).join('')||'<li>No payments recorded yet.</li>'}</ul>
+  <div class="sub">Send on WhatsApp</div>
+  <div class="tpls">${ptpls().map(t=>{const msg=pfill(t.text,s);return `<div class="tpl"><div class="h"><span>${esc(t.label)}</span><a class="btn wa sm" href="${esc(waUrl(s.phone,msg))}" target="_blank" rel="noopener" data-ssend="${esc(s.id)}" data-tpl="${t.key}">Open in WhatsApp</a></div><p>${esc(msg)}</p></div>`}).join('')}
+   <div class="tpl"><label>Your own message<textarea id="scustom" placeholder="Type a message…">${esc(keep)}</textarea></label><div><a class="btn wa sm" id="scustomSend" href="${esc(waUrl(s.phone,keep))}" target="_blank" rel="noopener" data-ssend="${esc(s.id)}" data-tpl="custom">Open in WhatsApp</a></div></div>
+  </div>
+  <div class="sub">Activity</div>
+  <ul class="log">${(s.log||[]).slice().reverse().map(e=>`<li>${esc(fmtStamp(e.t))} · <b>${esc(e.what)}</b></li>`).join('')||'<li>No activity yet.</li>'}</ul>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" type="button" data-sedit="${esc(s.id)}">Edit details</button><button class="btn del" type="button" id="sdelBtn">Delete student</button></div>`;
+}
+
+/* ================= writes ================= */
+const store=c=>c==='students'?students:c==='batches'?batches:leads;
+async function save(c,x,prev,msg){
+  const m=store(c);m.set(x.id,x);draw();
+  try{await db.collection(c).doc(x.id).set(x);if(msg)toast(msg,prev?{c,x:prev}:null);return true}
+  catch(e){if(prev)m.set(prev.id,prev);else m.delete(x.id);draw();setStatus(e?.code==='invalid_argument'?"You can view this tracker but not change it. Ask the owner for Editor access.":e?.code==='quota_exceeded'?"The tracker is full. Delete old leads or students to add more.":"Couldn't save just now. Please try again.",true);return false}
+}
+function toast(msg,u){$('toastMsg').textContent=msg;undo=u||null;$('undoBtn').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+$('undoBtn').onclick=()=>{if(undo){const u=undo;undo=null;save(u.c,u.x,null,null)}$('toast').classList.remove('on')};
+
+function logSend(c,id,key,m){
+  const x=store(c).get(id);if(!x)return;
+  const prev=structuredClone(x),n=structuredClone(x);
+  if(key.startsWith('f_')){
+    const t=ftpls().find(y=>y.key===key);
+    n.log=[...(n.log||[]),{t:Date.now(),what:'WhatsApp opened: '+t.label+(m?' ('+monthName(m)+')':'')}].slice(-80);
+    if(key!=='f_thanks'&&m)n.feeReminded={...(n.feeReminded||{}),[m]:Date.now()};
+    n.updated=Date.now();save(c,n,prev,`Logged "${t.label}".`);return;
+  }
+  const list=c==='students'?ptpls():tpls(),order=c==='students'?OFFERS:STATUSES,f=c==='students'?'offer':'status';
+  const t=list.find(y=>y.key===key)||{label:'Own message',next:c==='students'?3:2,to:null};
+  n.log=[...(n.log||[]),{t:Date.now(),what:'WhatsApp opened: '+t.label}].slice(-80);
+  const cur=n[f]||order[0][0];
+  if(t.to&&order.findIndex(s=>s[0]===t.to)>order.findIndex(s=>s[0]===cur))n[f]=t.to;
+  if(key==='trial'&&n.trial)n.next=addDays(1,ymd(new Date(n.trial)));
+  else if(t.next===''||t.next==null){if(key==='p_thanks')n.next=''}
+  else n.next=addDays(+t.next);
+  n.updated=Date.now();
+  save(c,n,prev,`Logged "${t.label}". ${n.next?'Next follow-up '+fmtDay(n.next)+'.':'No follow-up set.'}`);
+}
+
+/* ================= payments ================= */
+function openPay(id,m){
+  const s=students.get(id);if(!s)return;payFor={id,m};
+  $('payWho').textContent=s.student+(s.parent?' · '+s.parent:'');
+  $('p-plan').innerHTML=planOpts(s.feePlan||ownPlan(bName(s))||'m8',undefined,bName(s));
+  const months=[...Array(9)].map((_,i)=>monthShift(curMonth(),1-i));if(!months.includes(m))months.push(m);
+  $('p-month').innerHTML=months.map(x=>`<option value="${x}" ${x===m?'selected':''}>${esc(monthName(x))}</option>`).join('');
+  $('p-sess').value=1;$('p-left').value=plan($('p-plan').value).s;$('p-start').value=m===curMonth()?today():m+'-01';$('p-date').value=today();$('p-method').value='UPI';$('p-note').value='';
+  $('payForm').hidden=false;$('payDone').hidden=true;
+  payCalc(true);$('payOv').classList.add('on');
+}
+function payCalc(setAmount){
+  const P=plan($('p-plan').value),mon=P.g==='m',s=students.get(payFor.id),m=$('p-month').value;
+  $('p-monthL').hidden=!mon;$('p-leftL').hidden=!mon;$('p-startL').hidden=mon||P.g==='p';$('p-sessL').hidden=P.g!=='p';
+  $('p-left').max=P.s;
+  let due,line,big;
+  if(mon){const left=Math.min(P.s,Math.max(1,+$('p-left').value||P.s));due=Math.round(P.price*left/P.s);
+    const already=(s.payments||[]).filter(p=>p.period===m).reduce((a,p)=>a+(+p.amount||0),0);
+    line=left===P.s?`Full month: ${inr(P.price)}`:`${inr(P.price)} × ${left} of ${P.s} classes left = ${inr(due)}`;
+    if(already)line+=` · ${inr(already)} already paid`;
+    big=inr(Math.max(0,due-already));
+    if(setAmount)$('p-amount').value=Math.max(0,due-already);}
+  else if(P.g==='p'){const k=Math.max(1,Math.round(+$('p-sess').value||1));due=P.price*k;line=`${inr(P.price)} × ${k} session${k>1?'s':''}`;big=inr(due);if(setAmount)$('p-amount').value=due}
+  else{const st=$('p-start').value||today(),end=addDays(-1,addMonths(st,P.months));due=P.price;
+    line=`${P.name} · ${fmtDate(st)} to ${fmtDate(end)}${P.reg?` · regular ${inr(P.reg)}`:''}`;big=inr(P.price);
+    if(setAmount)$('p-amount').value=P.price;}
+  $('p-calc').innerHTML=`${esc(line)} → to collect<b>${esc(big)}</b>`;
+  return due;
+}
+for(const id of ['p-plan','p-month','p-left','p-start','p-sess'])$(id).addEventListener('input',()=>payCalc(true));
+$('paySave').addEventListener('click',async()=>{
+  const s=students.get(payFor.id);if(!s)return;
+  const P=plan($('p-plan').value),amt=Math.round(+$('p-amount').value||0);
+  if(!(amt>0)){$('p-amount').focus();return}
+  const due=payCalc(false),prev=structuredClone(s),n=structuredClone(s);
+  const p={id:newId('P'),t:Date.now(),date:$('p-date').value||today(),amount:amt,method:$('p-method').value,plan:P.id,note:$('p-note').value.trim()};
+  if(P.g==='m'){p.period=$('p-month').value;p.due=due;p.classes=Math.min(P.s,Math.max(1,+$('p-left').value||P.s))}
+  else if(P.g==='p'){p.sessions=Math.max(1,Math.round(+$('p-sess').value||1));p.due=due}
+  else{p.start=$('p-start').value||today();p.end=addDays(-1,addMonths(p.start,P.months));n.ends=p.end;if(GROUPS[P.g]&&(n.offer||'')!==GROUPS[P.g].bought){n.offer=GROUPS[P.g].bought;n.next=''}}
+  n.payments=[...(n.payments||[]),p].slice(-240);n.feePlan=P.id;n.updated=Date.now();
+  n.log=[...(n.log||[]),{t:Date.now(),what:`Payment ${inr(amt)} · ${payPeriod(p)} · ${p.method}`}].slice(-80);
+  if(!await save('students',n,prev,'Payment saved.'))return;
+  const msg=ffill(ftpls()[2].text,n,p.period||curMonth(),null,p);
+  $('payForm').hidden=true;$('payDone').hidden=false;
+  $('payDone').innerHTML=`<p class="calc"><span class="ok">Saved ${esc(inr(amt))}</span> · ${esc(payPeriod(p))}</p><div class="tpl" style="margin-top:12px"><div class="h"><span>Send the thank-you</span><a class="btn wa" href="${esc(waUrl(n.phone,msg))}" target="_blank" rel="noopener" data-ssend="${esc(n.id)}" data-tpl="f_thanks" data-m="${esc(p.period||'')}">Open in WhatsApp</a></div><p>${esc(msg)}</p></div><p style="margin-top:12px"><button class="btn" type="button" data-close="payOv">Done</button></p>`;
+});
+
+/* ================= lead + student forms ================= */
+const F=['name','student','cc','phone','branch','age','style','source','status','trial','next','notes','batchId'];
+function splitPhone(p){const cc=['91','60'].find(c=>p.startsWith(c)&&p.length>c.length+7)??'';return{cc,num:cc?p.slice(cc.length):p}}
+function openForm(id){
+  editId=id||null;const l=id?leads.get(id):null;
+  $('formTitle').textContent=l?'Edit lead':'Add lead';
+  const v=l?{...l,cc:splitPhone(l.phone).cc,phone:splitPhone(l.phone).num}:{cc:'91',branch:'India',age:'Kids',source:'Instagram',status:'New',next:today()};
+  $('f-batchId').innerHTML=batchOpts(v.batchId||'','Not decided yet');
+  F.forEach(k=>{$('f-'+k).value=v[k]??''});
+  if(l)closeOv('leadOv');
+  $('formOv').classList.add('on');$('f-name').focus();
+}
+$('leadForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v={};F.forEach(k=>v[k]=$('f-'+k).value.trim());
+  const num=v.cc?normPhone(v.phone,v.cc):v.phone.replace(/\D/g,'');
+  if(num.length<8){$('f-phone').setCustomValidity('Enter a full WhatsApp number');$('f-phone').reportValidity();return}
+  const prev=editId?structuredClone(leads.get(editId)):null;
+  const l={...(prev||{id:newId('L'),created:Date.now(),log:[{t:Date.now(),what:'Lead added'}]}),name:v.name,student:v.student,phone:num,branch:v.branch,age:v.age,style:v.style,batchId:v.batchId,source:v.source,status:v.status,trial:v.trial,next:v.next,notes:v.notes,updated:Date.now()};
+  if(prev&&prev.status!==l.status)l.log=[...(l.log||[]),{t:Date.now(),what:'Status: '+l.status}];
+  $('leadForm').reset();closeOv('formOv');
+  save('leads',l,prev,prev?'Lead updated.':'Lead added.');
+});
+const SF=['student','parent','cc','phone','branch','batchId','feePlan','ends','offer','next','notes'];
+function openSForm(id){
+  editSid=id||null;const s=id?students.get(id):null;
+  $('sFormTitle').textContent=s?'Edit student':'Add student';
+  $('s-feePlan').innerHTML=planOpts(s?.feePlan||'','No fee plan',(s?bName(s):''));
+  const v=s?{...s,offer:s.offer||'Not contacted',cc:splitPhone(s.phone).cc,phone:splitPhone(s.phone).num}:{cc:'91',branch:'India',offer:'Not contacted',feePlan:''};
+  $('s-batchId').innerHTML=batchOpts(v.batchId||'','No batch yet');
+  SF.forEach(k=>{$('s-'+k).value=v[k]??''});
+  $('s-legacy').textContent=s&&!s.batchId&&s.batch?'From your sheet: '+s.batch:'';$('s-left').checked=!!(s&&s.left);
+  if(s)closeOv('stuOv');
+  $('stuFormOv').classList.add('on');$('s-student').focus();
+}
+const formBatch=()=>{const b=B($('s-batchId').value);return b?bLabel(b):(students.get(editSid)?.batch||'')};
+$('s-batchId').addEventListener('change',()=>{const cur=$('s-feePlan').value,b=formBatch();$('s-feePlan').innerHTML=planOpts(planFits(plan(cur),b)?cur:'','No fee plan',b);$('s-feePlan').setCustomValidity('')});
+$('stuForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!planFits(plan($('s-feePlan').value),formBatch())){$('s-feePlan').setCustomValidity(onlyMsg(plan($('s-feePlan').value)));$('s-feePlan').reportValidity();return}
+  const v={};SF.forEach(k=>v[k]=$('s-'+k).value.trim());
+  const num=v.cc?normPhone(v.phone,v.cc):v.phone.replace(/\D/g,'');
+  if(num.length<8){$('s-phone').setCustomValidity('Enter a full WhatsApp number');$('s-phone').reportValidity();return}
+  const prev=editSid?structuredClone(students.get(editSid)):null;
+  const s={...(prev||{id:newId('S'),created:Date.now(),log:[{t:Date.now(),what:'Student added'}]}),student:v.student,parent:v.parent,phone:num,branch:v.branch,batchId:v.batchId,feePlan:v.feePlan,ends:v.ends,offer:v.offer,next:v.next,notes:v.notes,left:$('s-left').checked,updated:Date.now()};
+  if(prev&&(prev.offer||'Not contacted')!==s.offer)s.log=[...(s.log||[]),{t:Date.now(),what:'Package status: '+s.offer}];
+  $('stuForm').reset();closeOv('stuFormOv');
+  save('students',s,prev,prev?'Student updated.':'Student added.');
+});
+for(const id of ['f-phone','s-phone'])$(id).addEventListener('input',e=>e.target.setCustomValidity(''));
+
+/* ================= batches ================= */
+$('b-days').innerHTML=DAYS.map(d=>`<label class="ck" style="min-height:44px;padding:0 12px;border:1px solid var(--g);border-radius:10px"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
+function openBForm(id){
+  editBid=id||null;const b=id?B(id):null;
+  $('bFormTitle').textContent=b?'Edit batch':'Add batch';
+  $('b-name').value=b?.name||'';$('b-start').value=b?.start||'';$('b-end').value=b?.end||'';$('b-age').value=b?.age||'';$('b-studio').value=b?.studio||'';$('b-coach').value=b?.coach||'';$('b-capacity').value=b?.capacity||'';$('b-hidden').checked=!!b?.hidden;
+  $('b-start').required=!(b&&!b.start);
+  $('b-days').querySelectorAll('input').forEach(c=>c.checked=!!b?.days?.includes(c.value));
+  $('bdelBtn').hidden=!b;$('bdelBtn').textContent='Delete batch';delete $('bdelBtn').dataset.armed;
+  $('batchOv').classList.add('on');$('b-name').focus();
+}
+$('batchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const days=[...$('b-days').querySelectorAll('input:checked')].map(c=>c.value);
+  if(!days.length&&!(editBid&&!(B(editBid)?.days||[]).length)){$('b-days').querySelector('input').setCustomValidity('Pick at least one day');$('b-days').querySelector('input').reportValidity();return}
+  const prev=editBid?structuredClone(B(editBid)):null;
+  const b={...(prev||{id:newId('B'),created:Date.now()}),name:$('b-name').value.trim(),days,start:$('b-start').value,end:$('b-end').value,age:$('b-age').value.trim(),studio:$('b-studio').value.trim(),coach:$('b-coach').value.trim(),capacity:+$('b-capacity').value||'',hidden:$('b-hidden').checked,updated:Date.now()};
+  closeOv('batchOv');save('batches',b,prev,prev?'Batch updated.':'Batch added.');
+});
+$('b-days').addEventListener('change',()=>$('b-days').querySelector('input').setCustomValidity(''));
+$('bdelBtn').addEventListener('click',e=>{const b=B(editBid);if(!b)return;const n=[...students.values()].filter(s=>s.batchId===b.id).length+[...leads.values()].filter(l=>l.batchId===b.id).length;
+  if(n){setStatus('');toast(`${n} students or leads are in this batch. Move them first, or tick "Hide this batch" instead.`);return}
+  arm(e.target,()=>{const prev=structuredClone(b);batches.delete(b.id);closeOv('batchOv');draw();db.collection('batches').doc(b.id).delete().then(()=>toast('Batch deleted.',{c:'batches',x:prev})).catch(()=>{batches.set(prev.id,prev);draw();setStatus("Couldn't delete. Please try again.",true)})})});
+async function assignGroup(key,bid,btn){
+  const ss=[...students.values()].filter(s=>!s.left&&!B(s.batchId)&&(s.batch||'(no batch in sheet)')===key);if(!bid||!ss.length)return;
+  btn.disabled=true;btn.textContent='Saving…';let ok=0;
+  for(const s of ss){const n={...structuredClone(s),batchId:bid,updated:Date.now()};n.log=[...(n.log||[]),{t:Date.now(),what:'Batch: '+bLabel(B(bid))}].slice(-80);students.set(s.id,n);try{await db.collection('students').doc(s.id).set(n);ok++}catch(e){students.set(s.id,s)}}
+  draw();toast(`${ok} student${ok>1?'s':''} moved to ${B(bid)?.name}.`);
+}
+
+/* ================= Excel import ================= */
+const FIELDS=[['student','Student name',/^(student|name|student ?name|child|full ?name)/i],['parent','Parent / contact name',/(parent|guardian|father|mother|contact ?name)/i],['phone','WhatsApp / phone number',/(whats|phone|mobile|contact|number|cell)/i],['sessions','Classes per month',/(sessions|classes ?per|per ?month)/i],['batch','Batch / class',/(batch|class|style|group|level)/i],['branch','Branch',/(branch|centre|center|location|studio)/i],['plan','Current plan',/(plan|package|membership|fee ?type)/i],['ends','Plan end date',/(end|expir|renew|valid|due)/i],['notes','Notes',/(note|remark|comment)/i]];
+let wb=null,rows=[],head=[];
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function parseDate(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date&&!isNaN(v))return ymd(v);
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
+  const s=String(v).trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return ymd(new Date(+m[1],m[2]-1,+m[3]));
+  if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/)){const y=+m[3]<100?2000+ +m[3]:+m[3];return ymd(new Date(y,m[2]-1,+m[1]))}
+  const d=new Date(s);return isNaN(d)?'':ymd(d);
+}
+function guessPlan(planTxt,sessTxt,batch){
+  if(isPrivate(batch))return 'pv1';
+  if(isKpop(batch)&&(isKpop(planTxt)||/3 ?months?|quarter|course/i.test(String(planTxt||''))))return isOnline(batch)?'kpon3':'kp3';
+  const t=' '+String(planTxt||'').toLowerCase()+' ';
+  const g=/year|annual|12 ?months?|founder/.test(t)?'y':/6 ?months?|half|rhythm/.test(t)?'h':/3 ?months?|quarter|groove/.test(t)?'q':/month/.test(t)?'m':null;
+  const st=' '+String(sessTxt||'')+' '+t.replace(/\d+ ?months?/g,'')+' ';
+  const n=/\D12\D/.test(st)?12:/\D8\D/.test(st)?8:null;
+  return g&&n?g+n:null;
+}
+function useSheet(name){
+  const all=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
+  const hi=all.findIndex(r=>r.filter(c=>String(c).trim()).length>=2);
+  head=(all[hi]||[]).map(h=>String(h).trim());rows=all.slice(hi+1).filter(r=>r.some(c=>String(c).trim()));
+  const used=new Set();
+  const guess=FIELDS.map(([k,,re])=>{const i=head.findIndex((h,j)=>!used.has(j)&&re.test(h));if(i>=0)used.add(i);return i});
+  $('impMap').innerHTML=`<h3>Match your columns</h3><div class="grid">${FIELDS.map(([k,lab],n)=>`<label>${esc(lab)}<select id="map-${k}"><option value="-1">Not in my sheet</option>${head.map((h,i)=>`<option value="${i}" ${guess[n]===i?'selected':''}>${esc(h||'Column '+(i+1))}</option>`).join('')}</select></label>`).join('')}</div>
+   <h3>Preview (first 5 of ${rows.length} rows)</h3><div class="scroll"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr>${head.map((_,i)=>`<td>${esc(r[i] instanceof Date?ymd(r[i]):r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('impGo').disabled=!rows.length;$('impMsg').textContent=rows.length?rows.length+' rows found.':'No rows found in this sheet.';
+}
+$('impFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('impMsg').textContent='Reading file…';$('impGo').disabled=true;
+  try{await loadXLSX();wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});
+    $('impSheet').innerHTML=wb.SheetNames.map(n=>`<option>${esc(n)}</option>`).join('');$('impSheet').disabled=wb.SheetNames.length<2;useSheet(wb.SheetNames[0]);}
+  catch(err){$('impMsg').textContent="Couldn't read that file. Save it as .xlsx or .csv and try again."}
+});
+$('impSheet').addEventListener('change',e=>useSheet(e.target.value));
+$('impGo').addEventListener('click',async()=>{
+  const idx=Object.fromEntries(FIELDS.map(([k])=>[k,+$('map-'+k).value]));
+  if(idx.student<0&&idx.parent<0){$('impMsg').textContent='Choose the column with the student name.';return}
+  if(idx.phone<0){$('impMsg').textContent='Choose the column with the WhatsApp number.';return}
+  const cc=$('impCC').value,byPhone=new Map([...students.values()].map(s=>[s.phone,s]));
+  const get=(r,k)=>idx[k]<0?'':r[idx[k]];
+  let skipped=0,planned=0;const todo=new Map();
+  for(const r of rows){
+    const phone=normPhone(get(r,'phone'),cc),name=String(get(r,'student')||get(r,'parent')).trim();
+    if(phone.length<8||!name){skipped++;continue}
+    const ex=todo.get(phone)||byPhone.get(phone);
+    const base=ex?structuredClone(ex):{id:newId('S'),created:Date.now(),offer:'Not contacted',log:[{t:Date.now(),what:'Imported from Excel'}]};
+    const upd={student:name,phone};
+    for(const k of ['parent','batch','branch','plan','notes']){const v=String(get(r,k)??'').trim();if(v)upd[k]=v}
+    const d=parseDate(get(r,'ends'));if(d)upd.ends=d;
+    const bt=String(get(r,'batch')??'').trim().toLowerCase();if(bt){const m=[...batches.values()].find(b=>b.name.toLowerCase()===bt||bLabel(b).toLowerCase()===bt);if(m)upd.batchId=m.id}
+    const gp=guessPlan(get(r,'plan'),get(r,'sessions'),get(r,'batch'));if(gp){upd.feePlan=gp;planned++}
+    todo.set(phone,{...base,...upd,updated:Date.now()});
+  }
+  const list=[...todo.values()];let done=0,failed=0;
+  $('impGo').disabled=true;
+  const worker=async()=>{while(list.length){const s=list.shift();try{await db.collection('students').doc(s.id).set(s)}catch(e){failed++;if(e?.code==='invalid_argument'||e?.code==='quota_exceeded'){list.length=0}}done++;$('impMsg').textContent=`Saving ${done} of ${todo.size}…`}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  const added=[...todo.keys()].filter(p=>!byPhone.has(p)).length;
+  $('impMsg').textContent=`Done: ${added} added, ${todo.size-added} updated${planned?`, ${planned} matched to a fee plan`:''}${skipped?`, ${skipped} rows skipped (no name or number)`:''}${failed?`, ${failed} could not be saved`:''}.`;
+  $('impGo').disabled=false;
+});
+
+function closeOv(id){$(id).classList.remove('on');if(id==='leadOv')openId=null;if(id==='stuOv')openSid=null}
+function arm(b,yes){if(b.dataset.armed){yes()}else{b.dataset.armed=1;b.textContent='Tap again'}}
+const csvOf=(cols,rows)=>[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>toast('Copied '+n+' rows. Paste into Excel or Google Sheets.'),()=>setStatus('Copy was blocked by the browser.',true));
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-send],[data-ssend]');
+  if(a){const c=a.dataset.ssend?'students':'leads',id=a.dataset.ssend||a.dataset.send;
+    if((a.id==='customSend'&&!$('custom').value.trim())||(a.id==='scustomSend'&&!$('scustom').value.trim())){e.preventDefault();return}
+    if(db)setTimeout(()=>logSend(c,id,a.dataset.tpl,a.dataset.m),0);return}
+  const o=e.target.closest('[data-open]');if(o){openId=o.dataset.open;drawLead();$('leadOv').classList.add('on');return}
+  const so=e.target.closest('[data-sopen]');if(so){openSid=so.dataset.sopen;drawStu();$('stuOv').classList.add('on');return}
+  const pay=e.target.closest('[data-pay]');if(pay){openPay(pay.dataset.pay,pay.dataset.m||curMonth());return}
+  const c=e.target.closest('[data-close]');if(c){closeOv(c.dataset.close);return}
+  if(e.target.closest('[data-sadd]')||(e.target.id==='addBtn'&&(view==='pkg'||view==='fees'))){openSForm();return}
+  if(e.target.closest('[data-add]')||(e.target.id==='addBtn'&&view!=='batch')){openForm();return}
+  const ed=e.target.closest('[data-edit]');if(ed){openForm(ed.dataset.edit);return}
+  const sed=e.target.closest('[data-sedit]');if(sed){openSForm(sed.dataset.sedit);return}
+  if(e.target.closest('[data-badd]')||(e.target.id==='addBtn'&&view==='batch')){openBForm();return}
+  const bo=e.target.closest('[data-bopen]');if(bo){bOpen=bOpen===bo.dataset.bopen?null:bo.dataset.bopen;draw();return}
+  const be=e.target.closest('[data-bedit]');if(be){openBForm(be.dataset.bedit);return}
+  const bc=e.target.closest('[data-bcsv]');if(bc){const b=B(bc.dataset.bcsv),rows=[...students.values()].filter(s=>!s.left&&s.batchId===b.id).map(s=>({student:s.student,parent:s.parent||'',phone:'+'+s.phone,batch:bLabel(b),plan:planShort(plan(s.feePlan))}));return copy(csvOf(['student','parent','phone','batch','plan'],rows),rows.length)}
+  const ga=e.target.closest('[data-gassign]');if(ga){assignGroup(ga.dataset.key,$('ga-'+ga.dataset.gassign).value,ga);return}
+  if(e.target.id==='impOpen'){$('impMsg').textContent='';$('impOv').classList.add('on');return}
+  if(e.target.id==='more'){sShow+=150;draw();return}
+  const dp=e.target.closest('[data-delpay]');if(dp){arm(dp,()=>{const s=students.get(openSid),prev=structuredClone(s),n=structuredClone(s);const p=n.payments.find(x=>x.id===dp.dataset.delpay);n.payments=n.payments.filter(x=>x.id!==dp.dataset.delpay);n.log=[...(n.log||[]),{t:Date.now(),what:'Payment removed: '+inr(p?.amount)}];n.updated=Date.now();save('students',n,prev,'Payment removed.')});return}
+  if(e.target.id==='delBtn'){arm(e.target,()=>{const l=leads.get(openId),prev=structuredClone(l);leads.delete(l.id);closeOv('leadOv');draw();db.collection('leads').doc(l.id).delete().then(()=>toast('Lead deleted.',{c:'leads',x:prev})).catch(()=>{leads.set(prev.id,prev);draw();setStatus("Couldn't delete. Please try again.",true)})});return}
+  if(e.target.id==='sdelBtn'){arm(e.target,()=>{const s=students.get(openSid),prev=structuredClone(s);students.delete(s.id);closeOv('stuOv');draw();db.collection('students').doc(s.id).delete().then(()=>toast('Student deleted.',{c:'students',x:prev})).catch(()=>{students.set(prev.id,prev);draw();setStatus("Couldn't delete. Please try again.",true)})});return}
+  const tab=e.target.closest('nav button');
+  if(tab){view=tab.dataset.v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b===tab));$('view').innerHTML='';draw();scrollTo(0,0);return}
+  if(e.target.id==='csv')return copy(csvOf(['name','student','phone','branch','age','style','source','status','trial','next','notes'],[...leads.values()]),leads.size);
+  if(e.target.id==='scsv')return copy(csvOf(['student','parent','phone','branch','batch','feePlan','ends','offer','next','notes'],[...students.values()]),students.size);
+  if(e.target.id==='pcsv'){const rows=[...students.values()].flatMap(s=>(s.payments||[]).filter(p=>(p.date||'').startsWith(fMonth)).map(p=>({student:s.student,parent:s.parent||'',phone:'+'+s.phone,batch:bName(s),plan:planShort(plan(p.plan)),for:payPeriod(p),amount:p.amount,method:p.method,date:p.date,note:p.note||''})));return copy(csvOf(['student','parent','phone','batch','plan','for','amount','method','date','note'],rows),rows.length)}
+  if(e.target.id==='pkSave'){const prices={},sp={};PLANS.forEach(p=>{const v=+$('pr-'+p.id).value;if(v>0)prices[p.id]=v});['q','h','y'].forEach(g=>{const v=+$('sp-'+g).value;if(v>0)sp[g]=v});const body={prices,spots:sp,deadline:$('pk-deadline').value||DEFAULT_DEADLINE};pkg=body;db.collection('settings').doc('packages').set(body).then(()=>toast('Prices saved.'),()=>setStatus("Couldn't save prices.",true));return}
+  const st=e.target.closest('[data-savetpl]');if(st){const k=st.dataset.savetpl,ne=$('tn-'+k),body={text:$('t-'+k).value};if(ne)body.next=ne.value===''?'':+ne.value;tplOver.set(k,body);db.collection('templates').doc(k).set(body).then(()=>toast('Message saved.'),()=>setStatus("Couldn't save the message.",true));return}
+  const rt=e.target.closest('[data-resettpl]');if(rt){const k=rt.dataset.resettpl;tplOver.delete(k);db.collection('templates').doc(k).delete().then(()=>{$('view').innerHTML=drawTpl();toast('Message reset.')});return}
+  if(e.target.classList.contains('ov'))closeOv(e.target.id);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['formOv','leadOv','stuFormOv','stuOv','impOv','payOv','batchOv'].forEach(closeOv)});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='q'){q=e.target.value;draw()}
+  if(id==='sq'){sq=e.target.value;sShow=150;draw()}
+  if(id==='fq'){fq=e.target.value;draw()}
+  if(id==='custom'){const l=leads.get(openId);if(l)$('customSend').href=waUrl(l.phone,e.target.value)}
+  if(id==='scustom'){const s=students.get(openSid);if(s)$('scustomSend').href=waUrl(s.phone,e.target.value)}
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='fs'){fStatus=e.target.value;$('view').innerHTML=drawAll();return}
+  if(id==='sOffer'||id==='sBatch'||id==='sEnds'){if(id==='sOffer')sOffer=e.target.value;if(id==='sBatch')sBatch=e.target.value;if(id==='sEnds')sEnds=e.target.value;sShow=150;$('view').innerHTML=drawPkg();return}
+  if(id==='fMonth'||id==='fBatch'){if(id==='fMonth')fMonth=e.target.value;else fBatch=e.target.value;draw();return}
+  const sp=e.target.closest('[data-setplan]');if(sp&&sp.value){const s=students.get(sp.dataset.setplan);if(!s)return;const prev=structuredClone(s);save('students',{...structuredClone(s),feePlan:sp.value,updated:Date.now()},prev,'Fee plan set.');return}
+  const lm={'d-status':'status','d-trial':'trial','d-next':'next','d-batchId':'batchId'},sm={'ds-offer':'offer','ds-ends':'ends','ds-next':'next','ds-feePlan':'feePlan','ds-batchId':'batchId'};
+  if(lm[id]&&openId){const l=leads.get(openId),k=lm[id];if(!l)return;const prev=structuredClone(l),n={...structuredClone(l),[k]:e.target.value,updated:Date.now()};
+    if(k==='status')n.log=[...(n.log||[]),{t:Date.now(),what:'Status: '+n.status}];
+    if(k==='trial'&&n.trial&&['New','Contacted'].includes(n.status)){n.status='Trial booked';n.log=[...(n.log||[]),{t:Date.now(),what:'Trial booked for '+fmtTrial(n.trial)}]}
+    save('leads',n,prev,'Saved.');}
+  if(sm[id]&&openSid){const s=students.get(openSid),k=sm[id];if(!s)return;const prev=structuredClone(s),n={...structuredClone(s),[k]:e.target.value,updated:Date.now()};
+    if(k==='batchId')n.log=[...(n.log||[]),{t:Date.now(),what:'Batch: '+(bLabel(B(n.batchId))||'none')}];
+    if(k==='feePlan'&&!planFits(plan(n.feePlan),bName(n))){setStatus(onlyMsg(plan(n.feePlan)),true);drawStu();return}
+    if(k==='offer'){n.log=[...(n.log||[]),{t:Date.now(),what:'Package status: '+n.offer}];if(CLOSED.includes(n.offer))n.next=''}
+    save('students',n,prev,'Saved.');}
+});
+addEventListener('claude:export',e=>{let rows;
+  if(view==='fees')rows=feeRows().map(([s,x])=>({Student:s.student,Parent:s.parent||'',WhatsApp:'+'+s.phone,Batch:bName(s),Plan:planShort(plan(s.feePlan)),Month:monthName(fMonth),Status:{paid:'Paid',pkg:'On a pass',due:'Due',part:'Part paid',over:'Overdue',session:'Per session',noplan:'No fee plan'}[x.k],'Amount due':x.amt??'',Paid:x.paid??''}));
+  else if(view==='batch')rows=bList().map(b=>({Batch:b.name,Days:daysTxt(b.days),Time:timeTxt(b),Age:b.age||'',Studio:b.studio||'',Coach:b.coach||'',Students:[...students.values()].filter(s=>!s.left&&s.batchId===b.id).length,Capacity:b.capacity||'','Open leads':[...leads.values()].filter(l=>!['Enrolled','Lost'].includes(l.status)&&l.batchId===b.id).length,Hidden:b.hidden?'Yes':''}));
+  else if(view==='pkg')rows=stuFiltered().map(s=>({Student:s.student,Parent:s.parent||'',WhatsApp:'+'+s.phone,Batch:bName(s),Plan:s.feePlan?planShort(plan(s.feePlan)):(s.plan||''),'Plan ends':s.ends||'','Package status':s.offer||'Not contacted','Next follow-up':s.next||'',Notes:s.notes||''}));
+  else rows=[...leads.values()].map(l=>({Name:l.name,Student:l.student||'',WhatsApp:'+'+l.phone,Branch:l.branch,Age:l.age,Interest:l.style,Source:l.source,Status:l.status,Trial:fmtTrial(l.trial),'Next follow-up':l.next||'',Notes:l.notes||''}));
+  e.detail.setRows('#view',rows)});
+
+/* ================= data ================= */
+draw();
+const timer=setTimeout(()=>{if(!loaded)setStatus("Can't reach your saved data yet. Check your connection; this page will update when it connects.",true)},10000);
+(async()=>{
+  db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(timer);setStatus('Open this page on claude.ai while signed in to load and save your data.',true);return}
+  const fail=()=>{clearTimeout(timer);setStatus("Couldn't load. You may not have access to this tracker; ask the owner for Editor access.",true)};
+  db.collection('leads').onSnapshot(s=>{leads=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!s.metadata.fromCache){loaded=true;clearTimeout(timer);setStatus('')}draw()},fail);
+  db.collection('students').onSnapshot(s=>{students=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));draw()},()=>{});
+  db.collection('batches').onSnapshot(s=>{batches=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!(view==='tpl'))draw()},()=>{});
+  db.collection('templates').onSnapshot(s=>{tplOver=new Map(s.docs.map(d=>[d.id,d.data()]));if(view!=='tpl')draw()},()=>{});
+  db.doc('settings/packages').onSnapshot(s=>{pkg=s.exists?{...s.data()}:{};if(view!=='tpl')draw()},()=>{});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#leadForm input,#leadForm textarea,#leadForm select,#stuForm input,#stuForm textarea,#stuForm select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
